@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { main } from "../src/cli.js";
 
@@ -127,5 +130,24 @@ describe("safehop scan", () => {
     const r = await run(["scan", "test/projects"]);
     expect(r.code).toBe(2);
     expect(r.err).toMatch(/no lockfile found/);
+  });
+});
+
+
+describe("damaged lockfile CLI errors", () => {
+  it.each(["package-lock.json", "pnpm-lock.yaml"])("exits 2 with a named error for %s", async (file) => {
+    const dir = mkdtempSync(join(tmpdir(), "safehop-damaged-"));
+    try {
+      writeFileSync(join(dir, file), file.endsWith(".json")
+        ? JSON.stringify({ lockfileVersion: 3, packages: [] })
+        : "lockfileVersion: '9.0'\nsnapshots: []\n");
+      const r = await run(["scan", dir]);
+      expect(r.code).toBe(2);
+      expect(r.out).toBe("");
+      expect(r.err).toContain(`${file} is damaged:`);
+      expect(r.err).not.toMatch(/TypeError|Cannot read|scan failed/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
