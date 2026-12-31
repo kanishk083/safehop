@@ -1,3 +1,6 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it } from "vitest";
@@ -69,6 +72,18 @@ describe("MCP server", () => {
     const [first, ...rest] = text(r).split("\n");
     expect(first).toBe("2 THAT MATTER  3 packages, 7 advisories: flatmap-stream@0.1.1 (malware), lodash@4.17.20 (high)");
     expect(JSON.parse(rest.join("\n")).findings).toHaveLength(2);
+  });
+
+  it("scan_project marks a finding the project does not use", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "safehop-mcp-reach-"));
+    try {
+      writeFileSync(join(dir, "package-lock.json"), readFileSync("test/projects/small/package-lock.json"));
+      writeFileSync(join(dir, "index.js"), 'require("left-pad");\n');
+      const r = await (await connect()).callTool({ name: "scan_project", arguments: { path: dir } });
+      expect(text(r).split("\n")[0]).toContain("lodash@4.17.20 (high, not used)");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("scan_project answers UNKNOWN for a path that is not a directory", async () => {

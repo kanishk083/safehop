@@ -83,6 +83,13 @@ Add a row to [fixtures/README.md](fixtures/README.md) saying whether the fixture
 synthetic, where it came from and when it was recorded. A reconstructed fixture must link its public
 source.
 
+## Reachability tests
+
+`test/reach-*.test.ts` build small temporary projects (source files, package.json, configs) in the OS
+temp folder and delete them afterwards. Reachability only reads files: no test runs project code. When
+you add a new way a package can be used, add a temp-project test that shows it counted, and one that
+shows a near miss does not.
+
 ## Lockfile test data
 
 Lockfile parsers are tested against real lockfiles written by the package managers, in

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -200,6 +200,42 @@ describe("scanProject", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("marks findings used or not used from the project's source", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "safehop-reach-scan-"));
+    try {
+      writeFileSync(join(dir, "package-lock.json"), readFileSync("test/projects/small/package-lock.json"));
+      mkdirSync(join(dir, "src"));
+      writeFileSync(join(dir, "src", "index.js"), 'const _ = require("lodash");\n');
+      const r = await scanProject(dir, deps);
+      expect(r.reach).toEqual({ status: "done", files: 1 });
+      expect(r.findings.find((f) => f.name === "lodash")?.reach).toEqual({ status: "used", via: "lodash", evidence: { kind: "import", file: "src/index.js", line: 1 } });
+      expect(r.findings.find((f) => f.name === "flatmap-stream")?.reach).toEqual({ status: "not-used" });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("walks source next to the lockfile", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "safehop-reach-lock-"));
+    try {
+      writeFileSync(join(dir, "package-lock.json"), readFileSync("test/projects/small/package-lock.json"));
+      mkdirSync(join(dir, "src"));
+      writeFileSync(join(dir, "src", "index.js"), 'import "lodash";\n');
+      const r = await scanProject("test/projects/small", deps, { lockfile: join(dir, "package-lock.json") });
+      expect(r.reach).toEqual({ status: "done", files: 1 });
+      expect(r.findings.find((f) => f.name === "lodash")?.reach.status).toBe("used");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps scanning when reachability is unknown and says why", async () => {
+    const r = await scanProject("test/projects/small", deps);
+    expect(r.reach).toEqual({ status: "unknown", reason: "no source files found", files: 0 });
+    expect(r.findings.map((f) => `${f.name}@${f.version}:${f.tier}`)).toEqual(["flatmap-stream@0.1.1:malware", "lodash@4.17.20:epss"]);
+    expect(r.findings[1]?.reach).toEqual({ status: "unknown", reason: "no source files found" });
   });
 });
 

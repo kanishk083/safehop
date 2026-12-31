@@ -7,6 +7,7 @@ import { summaryLine, toJson } from "../report/format.js";
 import { scanSummaryLine, scanToJson } from "../report/scan-format.js";
 import { scanProject, type ScanDeps } from "../scan/scan.js";
 import type { CheckResult } from "../types.js";
+import { VERSION as SAFEHOP_VERSION } from "../version.js";
 
 const GUIDANCE = "Call before installing any npm package. Do not install if verdict is block; ask the user if warn or unknown.";
 /** npm caps package names at 214 characters; versions and ranges get the same room. */
@@ -19,7 +20,7 @@ function report(results: CheckResult[]) {
 }
 
 export function createServer(deps: ScanDeps): McpServer {
-  const server = new McpServer({ name: "safehop", version: "0.1.0" });
+  const server = new McpServer({ name: "safehop", version: SAFEHOP_VERSION });
 
   server.registerTool(
     "check_package",

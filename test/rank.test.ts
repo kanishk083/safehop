@@ -23,6 +23,7 @@ const pkg = (name: string, over: Partial<InstalledPackage> = {}): InstalledPacka
   devOnly: false,
   depth: 1,
   path: [name],
+  roots: [{ importer: ".", name }],
   ...over,
 });
 const rec = (id: string, name: string, over: { severity?: Severity; fixed?: string | null; aliases?: string[]; withdrawn?: boolean } = {}): OsvRecord => {
@@ -197,5 +198,29 @@ describe("buildFindings", () => {
 
   it("makes no finding for a package with no advisories", () => {
     expect(buildFindings([pkg("clean")], [[]], NO_KEV, NO_EPSS)).toEqual([]);
+  });
+
+  it("lowers a not-used finding by 1.5 points inside its tier", () => {
+    const pkgs = [pkg("a"), pkg("b")];
+    const recs = [[rec("GHSA-a", "a", { severity: "CRITICAL" })], [rec("GHSA-b", "b", { severity: "HIGH" })]];
+    const reach = (p: InstalledPackage) => (p.name === "a" ? ({ status: "not-used" } as const) : ({ status: "used", via: "b", evidence: { kind: "jsx", file: "x.tsx" } } as const));
+    const fs = buildFindings(pkgs, recs, NO_KEV, NO_EPSS, false, reach);
+    expect(order(fs)).toEqual(["b", "a"]);
+    expect(fs.find((f) => f.name === "a")?.points).toBe(2.5);
+    expect(fs.find((f) => f.name === "a")?.reach).toEqual({ status: "not-used" });
+  });
+
+  it("never moves malware or KEV for reachability", () => {
+    const pkgs = [pkg("m"), pkg("k"), pkg("o")];
+    const recs = [[malRecord].map((r) => ({ ...r, affected: [{ name: "m", ranges: [] }] })), [rec("GHSA-k", "k", { severity: "LOW", aliases: ["CVE-2025-1"] })], [rec("GHSA-o", "o", { severity: "CRITICAL" })]];
+    const fs = buildFindings(pkgs, recs, new Set(["CVE-2025-1"]), NO_EPSS, false, () => ({ status: "not-used" }));
+    expect(order(fs)).toEqual(["m", "k", "o"]);
+    expect(fs.find((f) => f.name === "k")?.points).toBe(1);
+    expect(fs.find((f) => f.name === "o")?.points).toBe(2.5);
+  });
+
+  it("stacks the not-used penalty with dev-only", () => {
+    const fs = buildFindings([pkg("a", { devOnly: true })], [[rec("GHSA-a", "a", { severity: "CRITICAL" })]], NO_KEV, NO_EPSS, false, () => ({ status: "not-used" }));
+    expect(fs[0]?.points).toBe(1);
   });
 });

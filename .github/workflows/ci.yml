@@ -35,3 +35,37 @@ jobs:
       - name: safehop scan own lockfile
         if: matrix.os == 'ubuntu-latest'
         run: node dist/bin.js scan .
+
+  # Proof the Action works: scan the example app, which must report malware and an exploited finding.
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - id: safehop
+        uses: ./
+        continue-on-error: true
+        with:
+          path: examples/vulnerable-app
+          lockfile: examples/vulnerable-app/package-lock.json
+          sarif-file: safehop.sarif
+      - name: check the Action's result
+        env:
+          EXIT_CODE: ${{ steps.safehop.outputs.exit-code }}
+          SARIF_FILE: ${{ steps.safehop.outputs.sarif-file }}
+          FINDINGS: ${{ steps.safehop.outputs.findings }}
+        run: |
+          test "$EXIT_CODE" = "1"
+          node -e '
+            const s = JSON.parse(require("fs").readFileSync(process.env.SARIF_FILE, "utf8"));
+            const rules = new Set(s.runs[0].results.map((r) => r.ruleId));
+            for (const id of ["safehop/malware", "safehop/exploited"]) if (!rules.has(id)) { console.error("missing " + id); process.exit(1); }
+            console.log(s.runs[0].results.length + " SARIF results");
+          '
+          # Each step gets its own step-summary file, so the summary itself is covered by test/action.test.ts.
+          test "$FINDINGS" -ge 2

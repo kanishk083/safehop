@@ -3,9 +3,12 @@ import type { Cache } from "../intel/cache.js";
 import { getEpss } from "../intel/epss.js";
 import { getKev } from "../intel/kev.js";
 import { getOsvRecords, queryOsvBatch } from "../intel/osv.js";
+import { dirname } from "node:path";
 import { readLockfile } from "../lockfile/read.js";
 import type { SkippedPackage } from "../lockfile/types.js";
 import { buildFindings, type Finding } from "../rank/score.js";
+import { reachOf } from "../reach/reach.js";
+import { findUsage, type Usage } from "../reach/usage.js";
 import type { Verdict } from "../types.js";
 
 export interface ScanDeps extends CheckDeps {
@@ -25,6 +28,7 @@ export interface ScanResult {
   skipped: SkippedPackage[];
   sources: string[];
   notes: string[];
+  reach: { status: "done" | "unknown"; reason?: string; files: number };
 }
 
 export const SOURCES = ["OSV.dev", "CISA KEV (CC0)", "EPSS scores from FIRST.org (https://www.first.org/epss)"];
@@ -36,6 +40,12 @@ const FIX_CHECK_CONCURRENCY = 4;
 export async function scanProject(dir: string, deps: ScanDeps, opts: { lockfile?: string; all?: boolean } = {}): Promise<ScanResult> {
   const lock = readLockfile(dir, opts.lockfile);
   const pkgs = lock.packages;
+  let usage: Usage;
+  try {
+    usage = findUsage(dirname(lock.file), lock.importers);
+  } catch (e) {
+    usage = { status: "unknown", files: 0, reason: `could not read the project: ${e instanceof Error ? e.message : String(e)}` };
+  }
   const refs = pkgs.length > 0 ? await queryOsvBatch(pkgs, deps.fetchJson) : [];
   const records = await getOsvRecords(refs.flat(), deps.fetchJson, deps.cache);
   const perPackage = refs.map((list) => list.map((r) => records.get(r.id)).filter((r) => r !== undefined));
@@ -49,7 +59,9 @@ export async function scanProject(dir: string, deps: ScanDeps, opts: { lockfile?
   if (epss.scores === null) notes.push(EPSS_NOTE);
   else if (epss.unavailable > 0) notes.push(`EPSS partly unavailable: ${epss.unavailable} CVEs not scored`);
 
-  const findings: ScanResult["findings"] = buildFindings(pkgs, perPackage, kev ?? new Set(), epss.scores ?? new Map(), opts.all);
+  const findings: ScanResult["findings"] = buildFindings(pkgs, perPackage, kev ?? new Set(), epss.scores ?? new Map(), opts.all, (p) =>
+    reachOf(p, usage),
+  );
   const toCheck = findings.filter((f) => f.shown && f.fix !== null);
   const byFix = new Map<string, ScanResult["findings"]>();
   for (const f of toCheck) {
@@ -88,6 +100,7 @@ export async function scanProject(dir: string, deps: ScanDeps, opts: { lockfile?
     skipped: lock.skipped,
     sources: SOURCES,
     notes,
+    reach: usage.status === "done" ? { status: "done", files: usage.files } : { status: "unknown", reason: usage.reason, files: usage.files },
   };
 }
 

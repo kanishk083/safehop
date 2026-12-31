@@ -1,5 +1,19 @@
 import { clean } from "../fixsafety/signals.js";
-import { addSkip, dedupe, isRecord, isStringMap, isScannable, LockfileError, stripBom, type InstalledPackage, type LockfileResult, type SkippedPackage } from "./types.js";
+import {
+  addRoot,
+  addSkip,
+  dedupe,
+  isRecord,
+  isScannable,
+  isStringMap,
+  LockfileError,
+  stripBom,
+  type InstalledPackage,
+  type LockfileResult,
+  type LockImporter,
+  type Root,
+  type SkippedPackage,
+} from "./types.js";
 
 interface NpmEntry {
   name?: string;
@@ -7,6 +21,7 @@ interface NpmEntry {
   resolved?: string;
   link?: boolean;
   dev?: boolean;
+  bin?: string | Record<string, string>;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
@@ -111,6 +126,39 @@ export function parseNpmLock(text: string, file: string): LockfileResult {
     for (const deps of [e.dependencies, e.optionalDependencies, e.peerDependencies]) visit(loc, deps, depth, path);
   }
 
+  const importerKeys = Object.keys(entries).filter(isImporter);
+  const importers: LockImporter[] = [];
+  const rootsByKey = new Map<string, Root[]>();
+  for (const imp of importerKeys) {
+    const e = entries[imp] ?? {};
+    const importer = imp === "" ? "." : imp;
+    const names = [...new Set([e.dependencies, e.devDependencies, e.optionalDependencies, e.peerDependencies].flatMap((d) => Object.keys(d ?? {})))];
+    const deps = names.map((name) => {
+      const key = resolve(imp, name);
+      const bin = key === null ? undefined : entries[key]?.bin;
+      const bins = typeof bin === "string" ? [name.replace(/^@[^/]+\//, "")] : Object.keys(bin ?? {});
+      return { name, bins, hasBin: bins.length > 0 };
+    });
+    importers.push({ path: importer, deps });
+    for (const name of names) {
+      const start = resolve(imp, name);
+      if (start === null || isImporter(start)) continue;
+      const seen = new Set([start]);
+      const stack = [start];
+      for (let key = stack.pop(); key !== undefined; key = stack.pop()) {
+        addRoot(rootsByKey, key, { importer, name });
+        const entry = entries[key] ?? {};
+        if (entry.link) continue;
+        for (const d of [entry.dependencies, entry.optionalDependencies, entry.peerDependencies].flatMap((m) => Object.keys(m ?? {}))) {
+          const next = resolve(key, d);
+          if (next === null || isImporter(next) || seen.has(next)) continue;
+          seen.add(next);
+          stack.push(next);
+        }
+      }
+    }
+  }
+
   const found: InstalledPackage[] = [];
   for (const [key, entry] of Object.entries(entries)) {
     if (isImporter(key)) continue;
@@ -128,7 +176,8 @@ export function parseNpmLock(text: string, file: string): LockfileResult {
     const where = reached.get(key);
     const path = where?.path ?? key.split(NM).filter(Boolean).map((s) => s.replace(/\/$/, ""));
     const depth = where?.depth ?? path.length;
-    found.push({ name, version, direct: depth === 1 && where !== undefined, devOnly: entry.dev === true, depth, path });
+    const roots = rootsByKey.get(key) ?? [];
+    found.push({ name, version, direct: depth === 1 && where !== undefined, devOnly: entry.dev === true, depth, path, roots });
   }
-  return { kind: "npm", file, lockfileVersion: String(data.lockfileVersion), packages: dedupe(found), skipped };
+  return { kind: "npm", file, lockfileVersion: String(data.lockfileVersion), packages: dedupe(found), skipped, importers };
 }

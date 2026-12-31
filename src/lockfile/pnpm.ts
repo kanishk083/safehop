@@ -1,6 +1,20 @@
 import { parseAllDocuments } from "yaml";
 import { clean } from "../fixsafety/signals.js";
-import { addSkip, dedupe, isRecord, isStringMap, isScannable, LockfileError, stripBom, type InstalledPackage, type LockfileResult, type SkippedPackage } from "./types.js";
+import {
+  addRoot,
+  addSkip,
+  dedupe,
+  isRecord,
+  isScannable,
+  isStringMap,
+  LockfileError,
+  stripBom,
+  type InstalledPackage,
+  type LockfileResult,
+  type LockImporter,
+  type Root,
+  type SkippedPackage,
+} from "./types.js";
 
 type DepMap = Record<string, string | { version?: string }>;
 interface Importer {
@@ -12,6 +26,7 @@ interface Node {
   dependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
   resolution?: { type?: string; tarball?: string; directory?: string };
+  hasBin?: boolean;
 }
 interface Doc {
   lockfileVersion?: unknown;
@@ -158,6 +173,34 @@ export function parsePnpmLock(text: string, file: string): LockfileResult {
   walk(roots((i) => [i.dependencies, i.optionalDependencies]), true);
   walk(roots((i) => [i.devDependencies]), false);
 
+  const lockImporters: LockImporter[] = [];
+  const rootsByKey = new Map<string, Root[]>();
+  for (const [importer, imp] of Object.entries(importers)) {
+    const deps: LockImporter["deps"] = [];
+    for (const map of [imp.dependencies, imp.devDependencies, imp.optionalDependencies]) {
+      for (const [name, val] of Object.entries(map ?? {})) {
+        if (deps.some((d) => d.name === name)) continue;
+        const start = target(name, versionOf(val));
+        const hasBin = start !== null && packages[nodeKey(stripGroups(start.replace(/^\//, "")))]?.hasBin === true;
+        deps.push({ name, bins: [], hasBin });
+        if (start === null) continue;
+        const seen = new Set([start]);
+        const stack = [start];
+        for (let key = stack.pop(); key !== undefined; key = stack.pop()) {
+          addRoot(rootsByKey, key, { importer, name });
+          const n = nodes[key] ?? {};
+          for (const [dep, ref] of [n.dependencies, n.optionalDependencies].flatMap((m) => Object.entries(m ?? {}))) {
+            const next = target(dep, String(ref));
+            if (next === null || seen.has(next)) continue;
+            seen.add(next);
+            stack.push(next);
+          }
+        }
+      }
+    }
+    lockImporters.push({ path: importer, deps });
+  }
+
   const found: InstalledPackage[] = [];
   for (const [key, where] of reached) {
     const id = stripGroups(key.replace(/^\//, ""));
@@ -175,7 +218,8 @@ export function parsePnpmLock(text: string, file: string): LockfileResult {
       addSkip(skipped, name, "invalid name or version");
       continue;
     }
-    found.push({ name, version, direct: directKeys.has(key), devOnly: !where.prod, depth: where.depth, path: where.path });
+    const roots = rootsByKey.get(key) ?? [];
+    found.push({ name, version, direct: directKeys.has(key), devOnly: !where.prod, depth: where.depth, path: where.path, roots });
   }
-  return { kind: "pnpm", file, lockfileVersion: v, packages: dedupe(found), skipped };
+  return { kind: "pnpm", file, lockfileVersion: v, packages: dedupe(found), skipped, importers: lockImporters };
 }

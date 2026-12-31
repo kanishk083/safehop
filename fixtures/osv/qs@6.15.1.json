@@ -1,0 +1,20 @@
+{
+  "vulns": [
+    {
+      "id": "GHSA-4mjr-xmp4-gh2g",
+      "summary": "qs: Denial of Service via Attacker Controlled isBuffer"
+    },
+    {
+      "id": "GHSA-6pq8-jhm2-2vcw",
+      "summary": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)"
+    },
+    {
+      "id": "GHSA-q8mj-m7cp-5q26",
+      "summary": "qs has a remotely triggerable DoS: qs.stringify crashes with TypeError on null/undefined entries in comma-format arrays when encodeValuesOnly is set"
+    },
+    {
+      "id": "GHSA-x5fp-wj9c-mxmx",
+      "summary": "qs array-limit bypass via bracket-key comma parsing"
+    }
+  ]
+}

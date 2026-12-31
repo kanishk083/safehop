@@ -32,4 +32,16 @@ describe("examples/vulnerable-app", () => {
     expect(r.findings.find((f) => f.name === "minimist")?.devOnly).toBe(true);
     expect(scanExitCode(r, false)).toBe(1);
   });
+
+  it.each(LOCKFILES)("vulnerable-app (%s) knows what the code uses", async (lockfile) => {
+    const r = await scanProject("examples/vulnerable-app", replayDeps, { lockfile: `examples/vulnerable-app/${lockfile}` });
+    const reach = (n: string) => r.findings.find((f) => f.name === n)?.reach;
+    expect(r.reach).toEqual({ status: "done", files: 1 });
+    expect(reach("lodash")).toMatchObject({ status: "used", via: "lodash", evidence: { kind: "import", file: "src/index.js" } });
+    expect(reach("flatmap-stream")).toMatchObject({ status: "used", via: "event-stream" });
+    expect(reach("next")).toMatchObject({ status: "used", evidence: { kind: "script" } });
+    expect(reach("qs")).toEqual({ status: "not-used" });
+    expect(reach("minimist")).toEqual({ status: "not-used" });
+    expect(r.findings.slice(0, 3).map((f) => `${f.name}@${f.version}:${f.tier}`)).toEqual(["flatmap-stream@0.1.1:malware", "next@15.2.2:kev", "lodash@4.17.20:epss"]);
+  });
 });

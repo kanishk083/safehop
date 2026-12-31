@@ -46,7 +46,7 @@ looked up, so they are `warn`, and only `--strict` turns a warn into a failing e
 #### Scan a project
 
 ```sh
-npx safehop scan [dir] [--lockfile <path>] [--json] [--all] [--strict]
+npx safehop scan [dir] [--lockfile <path>] [--json] [--sarif <file>] [--all] [--strict]
 ```
 
 Reads `package-lock.json`, `npm-shrinkwrap.json` or `pnpm-lock.yaml` (no install, no `node_modules`),
@@ -55,7 +55,7 @@ For each fix it suggests, it runs the same checks as `safehop check`, because th
 be a trap.
 
 ```
-safehop scan: examples/vulnerable-app/package-lock.json, 65 packages, 55 advisories, 3 that matter
+safehop scan: examples/vulnerable-app/package-lock.json, 66 packages, 58 advisories, 3 that matter
 
 1  MALWARE   flatmap-stream@0.1.1  via event-stream  remove it
    2 more advisories
@@ -64,7 +64,7 @@ safehop scan: examples/vulnerable-app/package-lock.json, 65 packages, 55 advisor
 3  HIGH      lodash@4.17.20        direct            fix 4.18.0  fix-check WARN
    EPSS 21%, 3 more advisories, fix-check: known vulnerabilities: GHSA-f23m-r3pf-42rh
 
-+ 4 more: run with --all
++ 5 more: run with --all
 ```
 
 (Real data, recorded. Replay it from a clone with
@@ -75,11 +75,25 @@ Vulnerabilities list), then **EPSS** of 10% or more (the chance of exploitation 
 the rest by severity. A dev-only package, or one 3 or more levels deep, ranks lower; malware and KEV
 never do.
 
+**Is it used?** `scan` also reads the project's own files, without running anything, to see whether
+the code uses each vulnerable package: an `import` or `require` of it (or of the direct dependency that
+pulls it in), JSX (which uses `react`, or tsconfig's `jsxImportSource`), a command in an npm script
+(`next build` uses `next`), or its name in a config file (`postcss.config.js`, `.eslintrc.json`, the
+`prettier` field of package.json, and so on). A finding the code doesn't use gets `not used by your
+code` and ranks lower; it is never hidden, and malware and KEV findings never move. When Safehop can't
+be sure (a `require(variable)`, `.vue`, `.svelte` or `.astro` files, no source files at all), it says
+`reachability unknown` and ranks as before. This is import-level: it knows lodash is imported, not
+whether the vulnerable lodash function is called. In the example, `qs@6.5.2` (HIGH, EPSS 20%) is never
+imported, so it ranks below lodash.
+
+`--sarif <file>` also writes the findings as SARIF 2.1.0, for GitHub code scanning (see the GitHub
+Action below). The normal output still goes to stdout.
+
 | Exit code | Meaning |
 |---|---|
 | 0 | no malware or KEV finding |
 | 1 | at least one malware or KEV finding (or any finding, with `--strict`) |
-| 2 | could not scan: no or ambiguous lockfile, unsupported format, or OSV unreachable |
+| 2 | could not scan: no or ambiguous lockfile, unsupported format, OSV unreachable, or the SARIF file could not be written |
 
 **What `scan` sends, and where.** The names and versions of the project's public-registry dependencies
 go to api.osv.dev, the CVE ids it found go to api.first.org, and the KEV list is downloaded from
@@ -158,6 +172,59 @@ Tools:
 The agent is told not to install on block, and to ask you on warn or unknown. MCP depends on the agent
 choosing to call the tool, so for Claude Code use the hook as well.
 
+### 4. GitHub Action
+
+Runs `safehop scan` on every push or pull request. The run log shows the normal output, the run page
+gets a table of the findings that matter, the pull request gets an annotation on each one's lockfile
+line, and a SARIF file is written for GitHub code scanning.
+
+```yaml
+name: safehop
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: kanishk083/safehop@<commit-sha> # pin to a full commit SHA
+        with:
+          path: .            # project directory
+          # lockfile: path/to/package-lock.json   (when the directory has more than one)
+          # strict: true     (fail on any finding, not only malware or KEV)
+          # sarif-file: safehop.sarif
+```
+
+Outputs: `exit-code` (as for `safehop scan`), `findings` (how many matter) and `sarif-file`. The step
+fails like the CLI does: on malware or KEV, or on any finding with `strict: true`.
+
+To see the results in the repository's **Security** tab, upload the SARIF file. Code scanning needs a
+public repository, or GitHub Code Security on a private one; the table and annotations work everywhere.
+
+```yaml
+  scan:
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      # ...the steps above, then upload even if the safehop step failed:
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: always()
+        with:
+          sarif_file: safehop.sarif
+```
+
+Safehop isn't on npm yet, so the Action builds itself from its own source on each run (about 30 s,
+with `npm ci --ignore-scripts`). It needs Node 22 or newer, set up by `actions/setup-node` as above.
+Nothing it reads from the scanned project or from OSV can be read as a workflow command: the log output
+runs inside `stop-commands`, and annotations and the summary table are escaped.
+
 ## What Safehop checks
 
 Every check resolves the versions npm could actually install (dist-tags, ranges, `engines` limits), then
@@ -188,9 +255,12 @@ earlier, so its malicious 3.3.6 shows a `new-dependency` warning rather than a b
 
 Safehop is honest about what it does not do:
 
-- **No reachability yet.** `scan` doesn't know whether your production code imports a vulnerable
-  package (import-level reachability is next). npm advisories rarely name the vulnerable function, so
-  Safehop doesn't claim to know whether vulnerable code is called.
+- **Reachability is import-level.** `scan` knows whether your code imports a package, not whether it
+  calls the vulnerable function: npm advisories rarely name it. Test files count as uses, and so does
+  a package used only in a build script.
+- **Some projects get `reachability unknown`.** Any `require(variable)` or `import(variable)`, any
+  `.vue`, `.svelte` or `.astro` file, or more than 20,000 source files makes the whole project unknown,
+  and findings rank as if reachability didn't exist.
 - **`scan` reads npm and pnpm lockfiles only.** yarn and bun lockfiles, and npm v1 lockfiles (npm 6),
   give a clear error. Without a lockfile there is nothing to scan.
 - **The incident fixtures are reconstructions.** npm removed the malicious event-stream 3.3.6 and
@@ -227,7 +297,7 @@ Safehop is honest about what it does not do:
 
 ## Roadmap
 
-Import-level reachability for `scan`, SARIF output and a GitHub Action. Then yarn and bun lockfiles.
+yarn and bun lockfiles, then the evaluation set and the 30-repo report.
 
 ## Contributing and security
 

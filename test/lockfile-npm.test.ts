@@ -193,6 +193,37 @@ describe("final review fixes", () => {
   });
 });
 
+describe("roots and importers", () => {
+  const LOCK = lock({
+    "": { name: "x", workspaces: ["packages/*"], dependencies: { a: "1.0.0" }, devDependencies: { c: "1.0.0" } },
+    "packages/w": { name: "w", version: "1.0.0", dependencies: { b: "1.0.0" } },
+    "node_modules/w": { resolved: "packages/w", link: true },
+    "node_modules/a": { version: "1.0.0", resolved: reg("a", "1.0.0"), dependencies: { b: "1.0.0" }, bin: { "a-cli": "cli.js" } },
+    "node_modules/b": { version: "1.0.0", resolved: reg("b", "1.0.0") },
+    "node_modules/c": { version: "1.0.0", resolved: reg("c", "1.0.0"), dev: true, bin: "c.js" },
+  });
+
+  it("records every direct dependency that leads to a package", () => {
+    const r = parseNpmLock(LOCK, "package-lock.json");
+    const b = pkg(r, "b@1.0.0")!;
+    expect(b.roots).toEqual(expect.arrayContaining([{ importer: ".", name: "a" }, { importer: "packages/w", name: "b" }]));
+    expect(b.roots).toHaveLength(2);
+    expect(pkg(r, "a@1.0.0")!.roots).toEqual([{ importer: ".", name: "a" }]);
+  });
+
+  it("lists each importer's direct dependencies with bin names", () => {
+    const r = parseNpmLock(LOCK, "package-lock.json");
+    expect(r.importers.find((i) => i.path === ".")!.deps).toEqual(
+      expect.arrayContaining([
+        { name: "a", bins: ["a-cli"], hasBin: true },
+        { name: "c", bins: ["c"], hasBin: true },
+      ]),
+    );
+    expect(r.importers.map((i) => i.path).sort()).toEqual([".", "packages/w"]);
+    expect(r.importers.find((i) => i.path === "packages/w")!.deps).toEqual([{ name: "b", bins: [], hasBin: false }]);
+  });
+});
+
 describe("damaged npm entries", () => {
   it("returns a long lockfile path unchanged", () => {
     const file = `${"nested/".repeat(20)}package-lock.json`;

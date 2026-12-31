@@ -1,0 +1,8 @@
+{
+  "vulns": [
+    {
+      "id": "GHSA-6pq8-jhm2-2vcw",
+      "summary": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)"
+    }
+  ]
+}

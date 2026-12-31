@@ -1,0 +1,16 @@
+{
+  "vulns": [
+    {
+      "id": "GHSA-4mjr-xmp4-gh2g",
+      "summary": "qs: Denial of Service via Attacker Controlled isBuffer"
+    },
+    {
+      "id": "GHSA-6rw7-vpxm-498p",
+      "summary": "qs's arrayLimit bypass in its bracket notation allows DoS via memory exhaustion"
+    },
+    {
+      "id": "GHSA-hrpp-h998-j3pp",
+      "summary": "qs vulnerable to Prototype Pollution"
+    }
+  ]
+}

@@ -55,7 +55,7 @@ snapshots:
 `),
       "pnpm-lock.yaml",
     );
-    expect(r.packages).toEqual([{ name: "@x/a", version: "1.0.0", direct: true, devOnly: false, depth: 1, path: ["@x/a"] }]);
+    expect(r.packages).toEqual([{ name: "@x/a", version: "1.0.0", direct: true, devOnly: false, depth: 1, path: ["@x/a"], roots: [{ importer: ".", name: "@x/a" }] }]);
   });
 
   it("skips link:, file: and tarball dependencies with reasons", () => {
@@ -179,6 +179,52 @@ describe("final review fixes", () => {
     }
     expect(message).toMatch(/is not supported/);
     expect(message).not.toMatch(/[\u0000-\u001f\u007f]/);
+  });
+});
+
+describe("roots and importers", () => {
+  const LOCK = v9(`importers:
+  .:
+    dependencies:
+      a: {specifier: 1.0.0, version: 1.0.0}
+    devDependencies:
+      c: {specifier: 1.0.0, version: 1.0.0}
+  packages/w:
+    dependencies:
+      b: {specifier: 1.0.0, version: 1.0.0}
+packages:
+  a@1.0.0:
+    resolution: {integrity: sha512-x}
+    hasBin: true
+  b@1.0.0:
+    resolution: {integrity: sha512-y}
+  c@1.0.0:
+    resolution: {integrity: sha512-z}
+snapshots:
+  a@1.0.0:
+    dependencies:
+      b: 1.0.0
+  b@1.0.0: {}
+  c@1.0.0: {}
+`);
+
+  it("records every direct dependency that leads to a package", () => {
+    const r = parsePnpmLock(LOCK, "pnpm-lock.yaml");
+    const b = pkg(r, "b@1.0.0")!;
+    expect(b.roots).toEqual(expect.arrayContaining([{ importer: ".", name: "a" }, { importer: "packages/w", name: "b" }]));
+    expect(b.roots).toHaveLength(2);
+    expect(pkg(r, "a@1.0.0")!.roots).toEqual([{ importer: ".", name: "a" }]);
+  });
+
+  it("lists each importer's direct dependencies with hasBin", () => {
+    const r = parsePnpmLock(LOCK, "pnpm-lock.yaml");
+    expect(r.importers.find((i) => i.path === ".")!.deps).toEqual(
+      expect.arrayContaining([
+        { name: "a", bins: [], hasBin: true },
+        { name: "c", bins: [], hasBin: false },
+      ]),
+    );
+    expect(r.importers.map((i) => i.path).sort()).toEqual([".", "packages/w"]);
   });
 });
 

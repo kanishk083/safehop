@@ -3,10 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "description": "Safehop demo project. Never install it.",
+  "scripts": {
+    "build": "next build"
+  },
   "dependencies": {
     "event-stream": "3.3.6",
     "lodash": "4.17.20",
-    "next": "15.2.2"
+    "next": "15.2.2",
+    "qs": "6.5.2"
   },
   "devDependencies": {
     "minimist": "1.2.5"

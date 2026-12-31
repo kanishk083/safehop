@@ -10,6 +10,7 @@ const finding = (over: Partial<Finding & { fixCheck?: FixCheck }>): Finding & { 
   devOnly: false,
   depth: 1,
   path: ["x"],
+  roots: [{ importer: ".", name: "x" }],
   advisories: [{ id: "GHSA-1", aliases: [], severity: "HIGH", fixed: "1.0.1" }],
   malware: false,
   kev: false,
@@ -21,6 +22,7 @@ const finding = (over: Partial<Finding & { fixCheck?: FixCheck }>): Finding & { 
   noFix: false,
   rank: 1,
   shown: true,
+  reach: { status: "used", via: "x", evidence: { kind: "import", file: "src/a.js", line: 1 } },
   ...over,
 });
 
@@ -43,6 +45,7 @@ const result: ScanResult = {
   ],
   sources: ["OSV.dev", "CISA KEV (CC0)", "EPSS scores from FIRST.org (https://www.first.org/epss)"],
   notes: ["KEV unavailable: exploited bugs may be ranked too low"],
+  reach: { status: "done", files: 10 },
 };
 
 describe("scanToTerminal", () => {
@@ -87,6 +90,34 @@ describe("scanToTerminal", () => {
     expect(scanToTerminal(result, true)).toContain("\u001b[31mMALWARE");
     expect(scanToTerminal(result, false)).not.toContain("\u001b[");
   });
+
+  it("says not used by your code on the detail line", () => {
+    const r = { ...result, findings: [finding({ reach: { status: "not-used" } })], skipped: [], notes: [] };
+    expect(scanToTerminal(r, false)).toContain("   not used by your code");
+  });
+
+  it("adds the unknown reason to the notes", () => {
+    const r: ScanResult = { ...result, findings: [finding({ reach: { status: "unknown", reason: "no source files found" } })], skipped: [], notes: [], reach: { status: "unknown", reason: "no source files found", files: 0 } };
+    expect(scanToTerminal(r, false).trimEnd().split("\n").at(-1)).toBe("reachability unknown: no source files found");
+  });
+
+  it("leaves out the reachability note when there are no findings", () => {
+    const r: ScanResult = { ...result, summary: { packages: 40, advisories: 0, findings: 0, shown: 0 }, findings: [], skipped: [], notes: [], reach: { status: "unknown", reason: "no source files found", files: 0 } };
+    expect(scanToTerminal(r, false)).not.toContain("reachability");
+  });
+
+  it("cleans a hostile file name in evidence", () => {
+    const evil = "a\u001b[31m.js";
+    const r: ScanResult = {
+      ...result,
+      findings: [finding({ reach: { status: "used", via: "x", evidence: { kind: "import", file: evil, line: 1 } } })],
+      reach: { status: "unknown", reason: `dynamic require or import at ${evil}:1`, files: 1 },
+    };
+    expect(scanToTerminal(r, false)).not.toMatch(/\u001b/);
+    const json = JSON.parse(scanToJson(r));
+    expect(JSON.stringify(json.findings[0].reach)).not.toContain("\\u001b");
+    expect(json.reach.reason).not.toMatch(/\u001b/);
+  });
 });
 
 describe("scanSummaryLine and scanToJson", () => {
@@ -99,5 +130,10 @@ describe("scanSummaryLine and scanToJson", () => {
   it("prints the whole result as JSON", () => {
     expect(JSON.parse(scanToJson(result))).toEqual(result);
     expect(scanToJson(result).endsWith("}\n")).toBe(true);
+  });
+
+  it("marks a not-used finding in the summary line", () => {
+    const r = { ...result, findings: [finding({ name: "lodash", version: "4.17.20", reach: { status: "not-used" } })] };
+    expect(scanSummaryLine(r)).toContain("lodash@4.17.20 (high, not used)");
   });
 });

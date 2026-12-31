@@ -7,6 +7,7 @@ A project that exists only to be scanned. It depends on known-bad versions on pu
 | `event-stream@3.3.6` | pulls in `flatmap-stream@0.1.1`, the malware from the 2018 event-stream attack (OSV `MAL-2025-20690`) |
 | `next@15.2.2` | CVE-2025-29927, on CISA's Known Exploited Vulnerabilities list |
 | `lodash@4.17.20` | CVE-2021-23337 and other HIGH advisories, EPSS about 21% |
+| `qs@6.5.2` | a HIGH advisory (CVE-2022-24999) in a package `src/index.js` never imports, so it shows `not used by your code` and ranks lower |
 | `minimist@1.2.5` (dev) | a dev-only package with advisories, to show the dev-only penalty |
 
 **Never run `npm install`, `npm ci` or `pnpm install` here.** Safehop reads the lockfiles; it does not
@@ -19,6 +20,17 @@ SAFEHOP_FIXTURES=fixtures SAFEHOP_NOW=2026-12-28T12:00:00Z npm run dev -- scan e
 
 Expected top 3: `flatmap-stream@0.1.1` (malware), `next@15.2.2` (KEV), `lodash@4.17.20` (HIGH).
 `test/example-app.test.ts` checks this for both lockfiles.
+
+`src/index.js` exists only to be read by Safehop's reachability check: it requires `lodash` and
+`event-stream`, and `package.json` runs `next build`. Never run it.
+
+## Adding a dependency
+
+No package manager can resolve the hand-written entries below, so add a dependency in a temporary copy:
+put `event-stream` back to 3.3.5 (in `package.json` and, for pnpm, in the lockfile: the importer entry,
+the real 3.3.5 integrity, and no `flatmap-stream`), run `npm install --package-lock-only --ignore-scripts`
+and `pnpm install --lockfile-only --ignore-scripts`, then re-apply the hand edits. npm keeps the existing
+entries as they are, so only its pnpm lockfile needs the round trip. `qs@6.5.2` was added this way.
 
 ## Two hand-written entries
 

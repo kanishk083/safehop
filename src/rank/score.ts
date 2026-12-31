@@ -1,6 +1,7 @@
 import semver from "semver";
 import type { OsvRecord, Severity } from "../intel/osv.js";
 import type { InstalledPackage } from "../lockfile/types.js";
+import { NOT_COMPUTED, type Reach } from "../reach/reach.js";
 
 export const TOP_N = 3;
 /** FIRST's EPSS: probability of exploitation in the next 30 days. */
@@ -8,6 +9,8 @@ export const EPSS_HIGH = 0.1;
 export const DEV_PENALTY = 1.5;
 export const DEEP_PENALTY = 0.5;
 export const DEEP_DEPTH = 3;
+/** Applies only to the epss and other tiers: malware and KEV are never moved by reachability. */
+export const NOT_USED_PENALTY = 1.5;
 export const SEVERITY_POINTS: Record<Severity, number> = { CRITICAL: 4, HIGH: 3, MODERATE: 2, UNKNOWN: 2, LOW: 1 };
 const SEVERITY_ORDER: Severity[] = ["LOW", "UNKNOWN", "MODERATE", "HIGH", "CRITICAL"];
 
@@ -34,6 +37,7 @@ export interface Finding extends InstalledPackage {
   noFix: boolean;
   rank: number;
   shown: boolean;
+  reach: Reach;
 }
 
 /** The smallest version that leaves the installed version's affected range, or null when there is none. */
@@ -96,6 +100,7 @@ export function buildFindings(
   kev: Set<string>,
   epss: Map<string, number>,
   all = false,
+  reach: (p: InstalledPackage) => Reach = () => NOT_COMPUTED,
 ): Finding[] {
   const findings: Finding[] = [];
   pkgs.forEach((p, i) => {
@@ -119,6 +124,8 @@ export function buildFindings(
     );
     const tier: Tier = malware ? "malware" : isKev ? "kev" : maxEpss !== null && maxEpss >= EPSS_HIGH ? "epss" : "other";
     const noFix = !malware && advisories.some((a) => a.fixed === null);
+    const r = reach(p);
+    const notUsed = r.status === "not-used" && (tier === "epss" || tier === "other");
     const fix = malware || noFix ? null : (advisories.map((a) => a.fixed as string).sort(semver.rcompare)[0] ?? null);
     findings.push({
       ...p,
@@ -128,11 +135,12 @@ export function buildFindings(
       epss: maxEpss,
       severity,
       tier,
-      points: SEVERITY_POINTS[severity] - (p.devOnly ? DEV_PENALTY : 0) - (p.depth >= DEEP_DEPTH ? DEEP_PENALTY : 0),
+      points: SEVERITY_POINTS[severity] - (p.devOnly ? DEV_PENALTY : 0) - (p.depth >= DEEP_DEPTH ? DEEP_PENALTY : 0) - (notUsed ? NOT_USED_PENALTY : 0),
       fix,
       noFix,
       rank: 0,
       shown: false,
+      reach: r,
     });
   });
   findings.sort(compare);

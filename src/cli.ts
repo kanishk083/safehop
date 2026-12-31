@@ -1,3 +1,4 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { checkPackage, UsageError } from "./fixsafety/check.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -7,6 +8,7 @@ import { defaultCacheDir, diskCache, noCache } from "./intel/cache.js";
 import { realFetchJson, replayFetchJson } from "./intel/http.js";
 import { LockfileError } from "./lockfile/types.js";
 import { scanToJson, scanToTerminal } from "./report/scan-format.js";
+import { scanToSarif } from "./report/sarif.js";
 import { scanExitCode, scanProject, type ScanDeps } from "./scan/scan.js";
 import { toJson, toTerminal, worstVerdict } from "./report/format.js";
 
@@ -20,7 +22,7 @@ type Env = Record<string, string | undefined>;
 
 const USAGE = `usage:
   safehop check <package[@version]>... [--json] [--strict]
-  safehop scan [dir] [--lockfile <path>] [--json] [--all] [--strict]
+  safehop scan [dir] [--lockfile <path>] [--json] [--sarif <file>] [--all] [--strict]
   safehop hook claude      (Claude Code PreToolUse hook, reads JSON on stdin)
   safehop mcp              (MCP server on stdio)
 exit codes:
@@ -83,7 +85,7 @@ async function scan(args: string[], env: Env, io: Io): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { lockfile: { type: "string" }, json: { type: "boolean" }, all: { type: "boolean" }, strict: { type: "boolean" } },
+    options: { lockfile: { type: "string" }, json: { type: "boolean" }, sarif: { type: "string" }, all: { type: "boolean" }, strict: { type: "boolean" } },
   });
   if (positionals.length > 1) {
     io.err(USAGE);
@@ -100,6 +102,14 @@ async function scan(args: string[], env: Env, io: Io): Promise<number> {
   }
   const color = !env.NO_COLOR && process.stdout.isTTY === true && io === stdio;
   io.out(values.json ? scanToJson(result) : scanToTerminal(result, color));
+  if (values.sarif !== undefined) {
+    try {
+      writeFileSync(values.sarif, scanToSarif(result, readFileSync(result.lockfile.file, "utf8"), process.cwd()));
+    } catch (e) {
+      io.err(`safehop: cannot write ${values.sarif}: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 2;
+    }
+  }
   return scanExitCode(result, values.strict === true);
 }
 
