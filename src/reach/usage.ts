@@ -51,7 +51,7 @@ function lineCounter(text: string): (index: number) => number {
 }
 
 /** A require(), require.resolve() or import() whose argument is not a plain string. */
-const COMPUTED_REQUIRE = /\b(?:require(?:\s*\.\s*resolve)?|import)\s*\(\s*(?![\s"'`)])/;
+const COMPUTED_REQUIRE = /\b(?:require(?:\s*\??\.\s*resolve)?(?:\s*\?\.)?|import)\s*\(\s*(?![\s"'`)])/;
 
 function readJson(path: string): Record<string, unknown> | null {
   try {

@@ -156,6 +156,14 @@ describe("findUsage", () => {
     expect(u.status === "unknown" && u.reason).toMatch(/a\.js/);
   });
 
+  it.each(["require?.(name)", "require?.resolve(name)", "require ?. resolve (name)", "module.require(name)"])(
+    "is unknown when a file that does not parse has a computed %s",
+    (call) => {
+      const u = findUsage(project({ "a.js": `// @flow\nfunction f(x: number): string { return ${call}; }` }), [imp(".", "qs")]);
+      expect(u).toMatchObject({ status: "unknown" });
+    },
+  );
+
   it("counts a package named by a script's -r, --require=, --loader or --import option", () => {
     const u = findUsage(
       project({
