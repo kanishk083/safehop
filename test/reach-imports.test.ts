@@ -56,6 +56,13 @@ describe("readImports", () => {
     expect(readImports('require("a")', "x.js").dynamic).toBeNull();
   });
 
+  it("does not miss optional require calls when deciding reachability", () => {
+    expect(readImports('require?.("lodash");\nrequire?.resolve("qs");\nmodule.require("debug");', "x.js").imports)
+      .toEqual([{ name: "lodash", line: 1 }, { name: "qs", line: 2 }, { name: "debug", line: 3 }]);
+    expect(readImports("require?.(name)", "x.js").dynamic).toBe(1);
+    expect(readImports("module.require(name)", "x.js").dynamic).toBe(1);
+  });
+
   it("notices JSX", () => {
     expect(readImports("export const A = () => <div/>;", "a.tsx").jsx).toBe(true);
     expect(readImports("export const A = () => <div/>;", "a.js").jsx).toBe(true);

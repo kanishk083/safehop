@@ -213,7 +213,7 @@ public repository, or GitHub Code Security on a private one; the table and annot
       contents: read
       security-events: write
     steps:
-      # ...the steps above, with continue-on-error: true on the safehop step, then:
+      # ...the steps above, then upload even if the safehop step failed:
       - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always()
         with:

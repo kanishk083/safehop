@@ -40,16 +40,16 @@ function literal(node: unknown): string | null {
   return null;
 }
 
-/** require, require.resolve or import.meta.resolve. */
+/** require, module.require, require.resolve or import.meta.resolve. */
 function isRequireLike(callee: unknown): boolean {
   if (!isNode(callee)) return false;
   if (callee.type === "Identifier") return callee.name === "require";
-  if (callee.type !== "MemberExpression" || callee.computed) return false;
+  if ((callee.type !== "MemberExpression" && callee.type !== "OptionalMemberExpression") || callee.computed) return false;
   const obj = callee.object as AstNode;
   const prop = callee.property as AstNode;
-  if (prop.type !== "Identifier" || prop.name !== "resolve") return false;
-  if (obj.type === "Identifier") return obj.name === "require";
-  return obj.type === "MetaProperty" && (obj.meta as AstNode).name === "import" && (obj.property as AstNode).name === "meta";
+  if (prop.type !== "Identifier") return false;
+  if (obj.type === "Identifier") return (obj.name === "require" && prop.name === "resolve") || (obj.name === "module" && prop.name === "require");
+  return prop.name === "resolve" && obj.type === "MetaProperty" && (obj.meta as AstNode).name === "import" && (obj.property as AstNode).name === "meta";
 }
 
 /** Finds the npm packages a JavaScript or TypeScript file imports at runtime. Never throws. */
@@ -100,7 +100,8 @@ export function readImports(code: string, file: string): ImportScan {
         else add(spec, node);
         break;
       }
-      case "CallExpression": {
+      case "CallExpression":
+      case "OptionalCallExpression": {
         const args = node.arguments as unknown[];
         if ((isNode(node.callee) && node.callee.type === "Import") || isRequireLike(node.callee)) {
           const spec = literal(args[0]);
