@@ -50,6 +50,16 @@ export interface LockfileResult {
 
 export class LockfileError extends Error {}
 
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+export function isStringMap(value: unknown): value is Record<string, string> {
+  return isRecord(value) && Object.values(value).every((v) => typeof v === "string");
+}
+
 export const MAX_LOCKFILE_BYTES = 50 * 1024 * 1024;
 
 const NPM_NAME = /^(?:@[A-Za-z0-9\-*~][A-Za-z0-9\-*._~]*\/)?[A-Za-z0-9\-~][A-Za-z0-9\-._~]*$/;

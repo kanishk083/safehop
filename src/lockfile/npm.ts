@@ -3,7 +3,9 @@ import {
   addRoot,
   addSkip,
   dedupe,
+  isRecord,
   isScannable,
+  isStringMap,
   LockfileError,
   stripBom,
   type InstalledPackage,
@@ -28,6 +30,14 @@ interface NpmEntry {
 
 const NM = "node_modules/";
 const PUBLIC_REGISTRY = "registry.npmjs.org";
+
+function isEntry(value: unknown): value is NpmEntry {
+  return isRecord(value)
+    && ["name", "version", "resolved"].every((k) => value[k] === undefined || typeof value[k] === "string")
+    && ["link", "dev"].every((k) => value[k] === undefined || typeof value[k] === "boolean")
+    && ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]
+      .every((k) => value[k] === undefined || isStringMap(value[k]));
+}
 
 const isImporter = (key: string) => key === "" || !key.split("/").includes("node_modules");
 const lastName = (key: string) => {
@@ -60,22 +70,30 @@ function skipReason(entry: NpmEntry): string | null {
 }
 
 export function parseNpmLock(text: string, file: string): LockfileResult {
-  let data: { lockfileVersion?: unknown; packages?: unknown };
+  const label = clean(file);
+  let data: unknown;
   try {
     data = JSON.parse(stripBom(text)) as typeof data;
   } catch {
-    throw new LockfileError(`${file} is not valid JSON`);
+    throw new LockfileError(`${label} is not valid JSON`);
+  }
+  if (!isRecord(data)) throw new LockfileError(`${label} is damaged: expected an object`);
+  if (data.lockfileVersion !== undefined && typeof data.lockfileVersion !== "number" && typeof data.lockfileVersion !== "string") {
+    throw new LockfileError(`${label} is damaged: "lockfileVersion" must be a number or string`);
   }
   if (data.lockfileVersion !== 2 && data.lockfileVersion !== 3) {
     if (data.lockfileVersion === 1 || data.lockfileVersion === undefined) {
-      throw new LockfileError(`${file} lockfileVersion 1 is not supported: run npm install with npm 7 or newer to upgrade it`);
+      throw new LockfileError(`${label} lockfileVersion 1 is not supported: run npm install with npm 7 or newer to upgrade it`);
     }
-    throw new LockfileError(`${file} lockfileVersion ${clean(String(data.lockfileVersion))} is not supported`);
+    throw new LockfileError(`${label} lockfileVersion ${clean(String(data.lockfileVersion))} is not supported`);
   }
-  if (typeof data.packages !== "object" || data.packages === null) throw new LockfileError(`${file} has no "packages" section`);
-  const entries = data.packages as Record<string, NpmEntry>;
-
+  if (!isRecord(data.packages)) throw new LockfileError(`${label} is damaged: has no usable "packages" section`);
   const skipped: SkippedPackage[] = [];
+  const entries: Record<string, NpmEntry> = Object.create(null);
+  for (const [key, value] of Object.entries(data.packages)) {
+    if (isEntry(value)) entries[key] = value;
+    else addSkip(skipped, lastName(key) || "(root)", "invalid entry");
+  }
   const reached = new Map<string, { depth: number; path: string[] }>();
   const queue: { loc: string; depth: number; path: string[] }[] = [];
 
