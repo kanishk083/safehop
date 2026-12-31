@@ -1,6 +1,6 @@
 import { parseAllDocuments } from "yaml";
 import { clean } from "../fixsafety/signals.js";
-import { addSkip, dedupe, isScannable, LockfileError, stripBom, type InstalledPackage, type LockfileResult, type SkippedPackage } from "./types.js";
+import { addSkip, dedupe, isRecord, isStringMap, isScannable, LockfileError, stripBom, type InstalledPackage, type LockfileResult, type SkippedPackage } from "./types.js";
 
 type DepMap = Record<string, string | { version?: string }>;
 interface Importer {
@@ -47,23 +47,68 @@ function splitId(id: string): { name: string; version: string } {
 
 const versionOf = (v: DepMap[string]) => (typeof v === "string" ? v : (v?.version ?? ""));
 
+function isImporter(value: unknown): value is Importer {
+  return isRecord(value) && ["dependencies", "devDependencies", "optionalDependencies"].every((k) => {
+    const deps = value[k];
+    return deps === undefined || (isRecord(deps) && Object.values(deps).every((v) =>
+      typeof v === "string" || (isRecord(v) && (v.version === undefined || typeof v.version === "string")),
+    ));
+  });
+}
+
+function isNode(value: unknown): value is Node {
+  if (!isRecord(value)) return false;
+  if (!["dependencies", "optionalDependencies"].every((k) => value[k] === undefined || isStringMap(value[k]))) return false;
+  const res = value.resolution;
+  return res === undefined || (isRecord(res) && ["type", "tarball", "directory"]
+    .every((k) => res[k] === undefined || typeof res[k] === "string"));
+}
+
 export function parsePnpmLock(text: string, file: string): LockfileResult {
+  const label = clean(file);
   const docs = parseAllDocuments(stripBom(text));
   const list = Array.isArray(docs) ? docs : [docs];
-  if (list.some((d) => d.errors.length > 0) || list.length === 0) throw new LockfileError(`${file} is not valid YAML`);
-  const doc = (list[list.length - 1]?.toJS({ maxAliasCount: 100 }) ?? {}) as Doc;
+  if (list.some((d) => d.errors.length > 0) || list.length === 0) throw new LockfileError(`${label} is not valid YAML`);
+  let raw: unknown;
+  try {
+    raw = list[list.length - 1]?.toJS({ maxAliasCount: 100 });
+  } catch {
+    throw new LockfileError(`${label} is damaged: cannot read YAML document`);
+  }
+  if (!isRecord(raw)) throw new LockfileError(`${label} is damaged: expected an object`);
+  if (raw.lockfileVersion !== undefined && typeof raw.lockfileVersion !== "number" && typeof raw.lockfileVersion !== "string") {
+    throw new LockfileError(`${label} is damaged: "lockfileVersion" must be a number or string`);
+  }
+  for (const key of ["importers", "packages", "snapshots"]) {
+    if (raw[key] !== undefined && !isRecord(raw[key])) throw new LockfileError(`${label} is damaged: "${key}" must be a map`);
+  }
+  const doc = raw as Doc;
 
   const v = String(doc.lockfileVersion ?? "");
   const v6 = /^6\./.test(v);
-  if (!v6 && !/^9\./.test(v)) throw new LockfileError(`${file} lockfileVersion ${clean(v) || "(missing)"} is not supported`);
+  if (!v6 && !/^9\./.test(v)) throw new LockfileError(`${label} lockfileVersion ${clean(v) || "(missing)"} is not supported`);
 
-  const nodes = (v6 ? doc.packages : doc.snapshots) ?? {};
-  const packages = doc.packages ?? {};
-  const importers: Record<string, Importer> = doc.importers ?? {
+  const skipped: SkippedPackage[] = [];
+  const invalidNodes = new Set<string>();
+  const readNodes = (values: Record<string, unknown>): Record<string, Node> => Object.fromEntries(
+    Object.entries(values).filter(([key, value]) => {
+      if (isNode(value)) return true;
+      invalidNodes.add(key);
+      addSkip(skipped, splitId(stripGroups(key.replace(/^\//, ""))).name, "invalid entry");
+      return false;
+    }),
+  ) as Record<string, Node>;
+  const packages = readNodes(doc.packages ?? {});
+  const nodes = v6 ? packages : readNodes(doc.snapshots ?? {});
+  const importerValues: Record<string, unknown> = doc.importers ?? {
     ".": { dependencies: doc.dependencies, devDependencies: doc.devDependencies, optionalDependencies: doc.optionalDependencies },
   };
+  const importers = Object.fromEntries(Object.entries(importerValues).filter(([key, value]) => {
+    if (isImporter(value)) return true;
+    addSkip(skipped, key, "invalid entry");
+    return false;
+  })) as Record<string, Importer>;
   const nodeKey = (id: string) => (v6 ? `/${id}` : id);
-  const skipped: SkippedPackage[] = [];
 
   /** The graph node a reference points to, or null when it is not a registry package (recorded in skipped). */
   const target = (dep: string, ref: string): string | null => {
@@ -79,6 +124,7 @@ export function parsePnpmLock(text: string, file: string): LockfileResult {
   const walk = (roots: { key: string }[], prod: boolean) => {
     const queue: { key: string; depth: number; path: string[] }[] = [];
     const enqueue = (key: string, depth: number, path: string[]) => {
+      if (invalidNodes.has(key) || invalidNodes.has(nodeKey(stripGroups(key.replace(/^\//, ""))))) return;
       const seen = reached.get(key);
       const name = splitId(stripGroups(key.replace(/^\//, ""))).name;
       if (seen && (seen.prod || !prod)) return;

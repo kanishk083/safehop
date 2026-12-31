@@ -181,3 +181,58 @@ describe("final review fixes", () => {
     expect(message).not.toMatch(/[\u0000-\u001f\u007f]/);
   });
 });
+
+describe("damaged pnpm entries", () => {
+  it("returns a long lockfile path unchanged", () => {
+    const file = `${"nested/".repeat(20)}pnpm-lock.yaml`;
+    expect(parsePnpmLock(read("v9.yaml"), file).file).toBe(file);
+  });
+
+  it("skips invalid v6 nodes while retaining valid root dependencies", () => {
+    const r = parsePnpmLock("lockfileVersion: '6.0'\ndependencies:\n  bad: 1.0.0\n  good: 1.0.0\npackages:\n  /bad@1.0.0: null\n  /good@1.0.0: {}\n", "pnpm-lock.yaml");
+    expect(r.skipped).toContainEqual({ name: "bad", reason: "invalid entry" });
+    expect(r.packages.map((p) => p.name)).toEqual(["good"]);
+  });
+  it("does not coerce an unusable version object", () => {
+    expect(() => parsePnpmLock("lockfileVersion: {toString: null}\n", "pnpm-lock.yaml"))
+      .toThrow(/^pnpm-lock.yaml is damaged:/);
+  });
+  it.each(["null", "[]", "42", "bad", "{resolution: {tarball: 42}}", "{dependencies: []}"])("skips malformed snapshot/package entries: %s", (invalid) => {
+    for (const section of ["snapshots", "packages"]) {
+      const r = parsePnpmLock(v9(`importers:
+  .:
+    dependencies:
+      bad: 1.0.0
+      good: 1.0.0
+packages:
+  bad@1.0.0: ${section === "packages" ? invalid : "{}"}
+  good@1.0.0: {}
+snapshots:
+  bad@1.0.0: ${section === "snapshots" ? invalid : "{}"}
+  good@1.0.0: {}
+`), "pnpm-lock.yaml");
+      expect(r.skipped).toContainEqual({ name: "bad", reason: "invalid entry" });
+      expect(r.packages.map((p) => p.name)).toEqual(["good"]);
+    }
+  });
+
+  it.each(["null", "[]", "42", "bad", "!!set {bad: null}"])("names unusable map containers: %s", (invalid) => {
+    for (const section of ["snapshots", "packages", "importers"]) {
+      expect(() => parsePnpmLock(v9(`${section}: ${invalid}\n`), "pnpm-lock.yaml"))
+        .toThrow(/^pnpm-lock.yaml is damaged:/);
+    }
+  });
+
+  it("skips a malformed importer while scanning its valid neighbor", () => {
+    const r = parsePnpmLock(v9(`importers:
+  bad: null
+  good:
+    dependencies:
+      good: 1.0.0
+snapshots:
+  good@1.0.0: {}
+`), "pnpm-lock.yaml");
+    expect(r.skipped).toContainEqual({ name: "bad", reason: "invalid entry" });
+    expect(r.packages.map((p) => p.name)).toEqual(["good"]);
+  });
+});

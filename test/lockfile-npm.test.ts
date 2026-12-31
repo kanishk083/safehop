@@ -192,3 +192,33 @@ describe("final review fixes", () => {
     expect(message).not.toMatch(/[\u0000-\u001f\u007f]/);
   });
 });
+
+describe("damaged npm entries", () => {
+  it("returns a long lockfile path unchanged", () => {
+    const file = `${"nested/".repeat(20)}package-lock.json`;
+    expect(parseNpmLock(lock({ "": {} }), file).file).toBe(file);
+  });
+
+  it("does not coerce an unusable version object", () => {
+    expect(() => parseNpmLock(lock({}, { toString: null }), "package-lock.json"))
+      .toThrow(/^package-lock.json is damaged:/);
+  });
+  it.each([null, [], 42, "bad", { version: "1.0.0", resolved: 42 }])("skips malformed entries: %j", (invalid) => {
+    const r = parseNpmLock(lock({
+      "": { dependencies: { bad: "1.0.0", good: "1.0.0" } },
+      "node_modules/bad": invalid,
+      "node_modules/good": { version: "1.0.0", resolved: "https://registry.npmjs.org/good/-/good-1.0.0.tgz" },
+    }), "package-lock.json");
+    expect(r.skipped).toContainEqual({ name: "bad", reason: "invalid entry" });
+    expect(r.packages.map((p) => p.name)).toEqual(["good"]);
+  });
+
+  it.each([null, [], 42, "bad"])("names unusable containers: %j", (packages) => {
+    expect(() => parseNpmLock(JSON.stringify({ lockfileVersion: 3, packages }), "package-lock.json"))
+      .toThrow(/^package-lock.json is damaged:/);
+  });
+
+  it("names a non-object document without exposing terminal escapes", () => {
+    expect(() => parseNpmLock("null", "bad\u001b[31m.json")).toThrow(/^bad\[31m.json is damaged:/);
+  });
+});
