@@ -2,8 +2,16 @@
 
 **Stops your AI agent from installing a poisoned npm version.**
 
-<!-- Demo GIF: Claude Code tries `npm i safehop-demo-axioslike@1.1.1`, Safehop denies it. -->
-![Safehop blocking a poisoned install](docs/demo.gif)
+When a Claude Code agent runs `npm i safehop-demo-axioslike@1.1.1`, the Safehop hook denies the command
+and the agent sees this reason:
+
+```
+Safehop: safehop-demo-axioslike@1.1.1 BLOCK: 1.1.1 was published 2h ago (under 72h); 1.1.0 had a provenance
+attestation, 1.1.1 does not: possibly published outside the usual CI; 1.1.1 adds a dependency not in 1.1.0:
+plain-crypto-js
+```
+
+(A synthetic test package; a screen recording is coming, see [docs/demo.md](docs/demo.md).)
 
 AI coding agents run `npm install` without a human reading what they install. Most supply-chain attacks
 on npm look the same from the outside: a hijacked maintainer account publishes a fresh version that adds
@@ -251,6 +259,89 @@ changes publisher is **blocked**, not warned. That combination is what the ua-pa
 looked like. The event-stream (2018) attack came from a maintainer who had been handed the package weeks
 earlier, so its malicious 3.3.6 shows a `new-dependency` warning rather than a block.
 
+## How well it works
+
+Safehop was replayed against 22 real npm attacks and every recent release of the 100 most-downloaded
+npm packages, each checked 2 hours after it was published, with no advisory data (no hindsight). Only a
+block counts; "asked" means the install hook would have asked you first. Method, rules and sources:
+[evals/README.md](evals/README.md). Rerun it with `npm run eval`.
+
+<!-- eval:start -->
+```text
+safehop check, run 2 h after each release was published, with no advisory data
+
+Attacks blocked:          13/22  (asked 9, not flagged 0)
+Clean releases blocked:   37/567  (asked 530, not flagged 0)
+
+Every attack:
+  event-stream@3.3.6                   asked    new-dependency, young-version
+  ua-parser-js@0.7.29                  blocked  new-install-script, young-version
+  coa@2.0.3                            blocked  new-install-script, young-version
+  rc@1.2.9                             blocked  new-install-script, young-version
+  eslint-scope@3.7.2                   blocked  new-install-script, young-version
+  node-ipc@10.1.1                      asked    young-version
+  @solana/web3.js@1.95.6               asked    young-version
+  @rspack/core@1.1.7                   blocked  new-install-script, young-version
+  @lottiefiles/lottie-player@2.0.5     asked    young-version
+  eslint-config-prettier@10.1.6        blocked  new-install-script, young-version
+  is@3.3.1                             asked    young-version
+  nx@21.5.0                            blocked  provenance-dropped, young-version
+  chalk@5.6.1                          blocked  publisher-change, young-version
+  debug@4.4.2                          asked    young-version
+  @ctrl/tinycolor@4.1.1                blocked  new-install-script, young-version
+  @ledgerhq/connect-kit@1.1.5          asked    young-version
+  xrpl@4.2.1                           blocked  publisher-change, young-version
+  rand-user-agent@1.0.110              asked    young-version
+  synckit@0.11.9                       blocked  new-install-script, young-version
+  eslint-plugin-prettier@4.2.2         blocked  new-install-script, young-version
+  @duckdb/node-api@1.3.3               asked    young-version
+  posthog-node@4.18.1                  blocked  new-install-script, young-version
+
+Clean releases blocked (false alarms):
+  semver@5.7.3                         blocked  publisher-change, young-version
+  semver@6.3.2                         blocked  publisher-change, young-version
+  minimatch@11.0.6                     blocked  publisher-change, young-version
+  minimatch@11.0.7                     blocked  publisher-change, young-version
+  minimatch@11.0.8                     blocked  publisher-change, young-version
+  lru-cache@11.5.4                     blocked  publisher-change, young-version
+  picomatch@4.0.5                      blocked  publisher-change, young-version
+  tslib@2.9.1                          blocked  publisher-change, young-version
+  glob@14.0.5                          blocked  publisher-change, young-version
+  glob@14.0.6                          blocked  publisher-change, young-version
+  react-is@19.0.7                      blocked  publisher-change, young-version
+  react-is@19.1.8                      blocked  publisher-change, young-version
+  react-is@19.2.7                      blocked  publisher-change, young-version
+  source-map@0.8.0                     blocked  publisher-change, young-version
+  typescript@7.0.2                     blocked  new-dependency, publisher-change, young-version
+  postcss@8.5.16                       blocked  publisher-change, young-version
+  nanoid@3.3.15                        blocked  publisher-change, young-version
+  nanoid@5.1.12                        blocked  publisher-change, young-version
+  nanoid@5.1.13                        blocked  publisher-change, young-version
+  nanoid@5.1.14                        blocked  publisher-change, young-version
+  nanoid@5.1.15                        blocked  publisher-change, young-version
+  yargs@16.2.2                         blocked  publisher-change, young-version
+  yargs@17.7.3                         blocked  publisher-change, young-version
+  yargs@18.1.0                         blocked  publisher-change, young-version
+  yargs@18.2.0                         blocked  publisher-change, young-version
+  content-type@3.0.0                   blocked  publisher-change, young-version
+  pnpm@10.34.6                         blocked  publisher-change, young-version
+  pnpm@12.0.0                          blocked  new-dependency, new-install-script, young-version
+  pnpm@12.1.0                          blocked  new-dependency, new-install-script, young-version
+  pnpm@12.3.0                          blocked  new-install-script, young-version
+  pnpm@12.3.1                          blocked  new-install-script, young-version
+  pnpm@12.3.2                          blocked  new-install-script, young-version
+  pnpm@12.3.3                          blocked  new-install-script, young-version
+  pnpm@12.3.4                          blocked  new-install-script, young-version
+  cookie@2.0.0                         blocked  publisher-change, young-version
+  tr46@7.0.0                           blocked  publisher-change, young-version
+  path-to-regexp@9.0.0                 blocked  publisher-change, young-version
+```
+<!-- eval:end -->
+
+Most false blocks come from projects moving to npm trusted publishing: the first releases published by
+"GitHub Actions" look like a new publisher. The attacks Safehop only asks about changed library code from
+the usual account, with no install script, which the registry alone cannot reveal.
+
 ## Limits
 
 Safehop is honest about what it does not do:
@@ -297,7 +388,8 @@ Safehop is honest about what it does not do:
 
 ## Roadmap
 
-yarn and bun lockfiles, then the evaluation set and the 30-repo report.
+Fewer false alarms when a project moves to npm trusted publishing (the biggest source of false blocks in the
+evaluation), yarn and bun lockfiles, then the 30-repo report.
 
 ## Contributing and security
 
