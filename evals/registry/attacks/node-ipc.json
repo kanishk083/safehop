@@ -1,0 +1,132 @@
+{
+  "name": "node-ipc",
+  "dist-tags": {},
+  "versions": {
+    "10.1.0": {
+      "name": "node-ipc",
+      "version": "10.1.0",
+      "scripts": {
+        "test": "npm i && c8 -r lcov -r html node test/CI.js && c8 report && node ./lcov.js",
+        "prepare": "esbuild node-ipc.js --bundle --format=cjs --target=es2018 --platform=node --outfile=node-ipc.cjs",
+        "coverage": "echo 'See your coverage report at http://localhost:8080' && node-http-server port=8080 root=./coverage/"
+      },
+      "dependencies": {
+        "js-queue": "2.0.2",
+        "js-message": "1.0.7",
+        "strong-type": "^1.0.1",
+        "event-pubsub": "5.0.3"
+      },
+      "_npmUser": {
+        "name": "riaevangelist"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 121178
+      }
+    },
+    "10.0.2": {
+      "name": "node-ipc",
+      "version": "10.0.2",
+      "scripts": {
+        "test": "npm i && c8 -r lcov -r html node test/CI.js && c8 report && node ./lcov.js",
+        "coverage": "echo 'See your coverage report at http://localhost:8080' && node-http-server port=8080 root=./coverage/"
+      },
+      "dependencies": {
+        "js-queue": "2.0.2",
+        "js-message": "1.0.7",
+        "strong-type": "^1.0.1",
+        "event-pubsub": "5.0.3"
+      },
+      "_npmUser": {
+        "name": "riaevangelist"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 83665
+      }
+    },
+    "10.0.1": {
+      "name": "node-ipc",
+      "version": "10.0.1",
+      "scripts": {
+        "test": "npm i && c8 -r lcov -r html node test/CI.js && c8 report && node ./lcov.js",
+        "coverage": "echo 'See your coverage report at http://localhost:8080' && node-http-server port=8080 root=./coverage/"
+      },
+      "dependencies": {
+        "js-queue": "2.0.2",
+        "js-message": "1.0.7",
+        "strong-type": "^1.0.1",
+        "event-pubsub": "5.0.3"
+      },
+      "_npmUser": {
+        "name": "riaevangelist"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 83780
+      }
+    },
+    "10.0.0": {
+      "name": "node-ipc",
+      "version": "10.0.0",
+      "scripts": {
+        "test": "npm i && c8 -r lcov -r html node test/CI.js && c8 report && node ./lcov.js",
+        "coverage": "echo 'See your coverage report at http://localhost:8080' && node-http-server port=8080 root=./coverage/"
+      },
+      "dependencies": {
+        "js-queue": "2.0.2",
+        "js-message": "1.0.7",
+        "strong-type": "^1.0.1",
+        "event-pubsub": "5.0.3"
+      },
+      "_npmUser": {
+        "name": "riaevangelist"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 2920368
+      }
+    },
+    "9.2.1": {
+      "name": "node-ipc",
+      "version": "9.2.1",
+      "scripts": {
+        "test": "istanbul cover -x **/spec/** -dir ./spec/coverage jasmine",
+        "cover": "istanbul cover -x **/spec/** -dir ./spec/coverage jasmine",
+        "coverup": "cat ./spec/coverage/lcov.info | codacy-coverage",
+        "test-windows": "istanbul cover -x **/spec/** -dir ./spec/coverage ./node_modules/jasmine/bin/jasmine.js"
+      },
+      "dependencies": {
+        "js-queue": "2.0.2",
+        "js-message": "1.0.7",
+        "event-pubsub": "4.3.0"
+      },
+      "_npmUser": {
+        "name": "riaevangelist"
+      },
+      "engines": {
+        "node": ">=8.0.0"
+      },
+      "dist": {
+        "unpackedSize": 85282
+      }
+    }
+  },
+  "time": {
+    "created": "2014-02-22T09:07:28.421Z",
+    "10.1.1": "2022-03-07T11:03:59.179Z",
+    "10.1.0": "2021-09-15T18:26:43.784Z",
+    "10.0.2": "2021-07-07T20:16:41.432Z",
+    "10.0.1": "2021-07-04T07:25:40.341Z",
+    "10.0.0": "2021-07-04T07:21:55.989Z",
+    "9.2.1": "2021-07-02T21:49:54.670Z"
+  }
+}

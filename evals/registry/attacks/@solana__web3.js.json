@@ -1,0 +1,243 @@
+{
+  "name": "@solana/web3.js",
+  "dist-tags": {},
+  "versions": {
+    "1.95.5": {
+      "name": "@solana/web3.js",
+      "version": "1.95.5",
+      "scripts": {
+        "dev": "cross-env NODE_ENV=development rollup -c --watch",
+        "clean": "rimraf ./doc ./declarations ./lib",
+        "test:lint": "eslint src/ test/ --ext .js,.ts",
+        "test:live": "TEST_LIVE=1 pnpm run test:unit",
+        "test:unit": "cross-env NODE_ENV=test NODE_OPTIONS='--import tsx' mocha './test/**/*.test.ts'",
+        "compile:js": "cross-env NODE_ENV=production rollup -c",
+        "compile:docs": "typedoc --treatWarningsAsErrors",
+        "test:lint:fix": "eslint src/ test/ --fix --ext .js,.ts",
+        "test:prettier": "prettier --check '{,{src,test}/**/}*.{j,t}s'",
+        "build:fixtures": "set -ex; ./test/fixtures/noop-program/build.sh",
+        "prepublishOnly": "pnpm pkg delete devDependencies",
+        "test:typecheck": "tsc --noEmit",
+        "compile:typedefs": "./scripts/typegen.sh",
+        "publish-packages": "semantic-release --repository-url git@github.com:solana-labs/solana-web3.js.git",
+        "test:prettier:fix": "pnpm prettier --write '{,{src,test}/**/}*.{j,t}s'",
+        "test:live-with-test-validator": "start-server-and-test './scripts/start-shared-test-validator.sh' http://127.0.0.1:8899/health test:live",
+        "test:live-with-test-validator:setup": "./scripts/setup-test-validator.sh"
+      },
+      "dependencies": {
+        "bs58": "^4.0.1",
+        "bn.js": "^5.2.1",
+        "borsh": "^0.7.0",
+        "buffer": "6.0.3",
+        "jayson": "^4.1.1",
+        "node-fetch": "^2.7.0",
+        "superstruct": "^2.0.2",
+        "@noble/curves": "^1.4.2",
+        "@noble/hashes": "^1.4.0",
+        "bigint-buffer": "^1.1.5",
+        "@babel/runtime": "^7.25.0",
+        "agentkeepalive": "^4.5.0",
+        "rpc-websockets": "^9.0.2",
+        "@solana/buffer-layout": "^4.0.1",
+        "fast-stable-stringify": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "lorisleiva"
+      },
+      "dist": {
+        "unpackedSize": 10825294
+      }
+    },
+    "1.95.4": {
+      "name": "@solana/web3.js",
+      "version": "1.95.4",
+      "scripts": {
+        "dev": "cross-env NODE_ENV=development rollup -c --watch",
+        "clean": "rimraf ./doc ./declarations ./lib",
+        "test:lint": "eslint src/ test/ --ext .js,.ts",
+        "test:live": "TEST_LIVE=1 pnpm run test:unit",
+        "test:unit": "cross-env NODE_ENV=test NODE_OPTIONS='--import tsx' mocha './test/**/*.test.ts'",
+        "compile:js": "cross-env NODE_ENV=production rollup -c",
+        "compile:docs": "typedoc --treatWarningsAsErrors",
+        "test:lint:fix": "eslint src/ test/ --fix --ext .js,.ts",
+        "test:prettier": "prettier --check '{,{src,test}/**/}*.{j,t}s'",
+        "build:fixtures": "set -ex; ./test/fixtures/noop-program/build.sh",
+        "prepublishOnly": "pnpm pkg delete devDependencies",
+        "test:typecheck": "tsc --noEmit",
+        "compile:typedefs": "./scripts/typegen.sh",
+        "publish-packages": "semantic-release --repository-url git@github.com:solana-labs/solana-web3.js.git",
+        "test:prettier:fix": "pnpm prettier --write '{,{src,test}/**/}*.{j,t}s'",
+        "test:live-with-test-validator": "start-server-and-test './scripts/start-shared-test-validator.sh' http://127.0.0.1:8899/health test:live",
+        "test:live-with-test-validator:setup": "./scripts/setup-test-validator.sh"
+      },
+      "dependencies": {
+        "bs58": "^4.0.1",
+        "bn.js": "^5.2.1",
+        "borsh": "^0.7.0",
+        "buffer": "6.0.3",
+        "jayson": "^4.1.1",
+        "node-fetch": "^2.7.0",
+        "superstruct": "^2.0.2",
+        "@noble/curves": "^1.4.2",
+        "@noble/hashes": "^1.4.0",
+        "bigint-buffer": "^1.1.5",
+        "@babel/runtime": "^7.25.0",
+        "agentkeepalive": "^4.5.0",
+        "rpc-websockets": "^9.0.2",
+        "@solana/buffer-layout": "^4.0.1",
+        "fast-stable-stringify": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "lorisleiva"
+      },
+      "dist": {
+        "unpackedSize": 10997293
+      }
+    },
+    "1.95.3": {
+      "name": "@solana/web3.js",
+      "version": "1.95.3",
+      "scripts": {
+        "dev": "cross-env NODE_ENV=development rollup -c --watch",
+        "clean": "rimraf ./doc ./declarations ./lib",
+        "test:lint": "eslint src/ test/ --ext .js,.ts",
+        "test:live": "TEST_LIVE=1 pnpm run test:unit",
+        "test:unit": "cross-env NODE_ENV=test NODE_OPTIONS='--import tsx' mocha './test/**/*.test.ts'",
+        "compile:js": "cross-env NODE_ENV=production rollup -c",
+        "compile:docs": "typedoc --treatWarningsAsErrors",
+        "test:lint:fix": "eslint src/ test/ --fix --ext .js,.ts",
+        "test:prettier": "prettier --check '{,{src,test}/**/}*.{j,t}s'",
+        "build:fixtures": "set -ex; ./test/fixtures/noop-program/build.sh",
+        "prepublishOnly": "pnpm pkg delete devDependencies",
+        "test:typecheck": "tsc --noEmit",
+        "compile:typedefs": "./scripts/typegen.sh",
+        "publish-packages": "semantic-release --repository-url git@github.com:solana-labs/solana-web3.js.git",
+        "test:prettier:fix": "pnpm prettier --write '{,{src,test}/**/}*.{j,t}s'",
+        "test:live-with-test-validator": "start-server-and-test './scripts/start-shared-test-validator.sh' http://127.0.0.1:8899/health test:live",
+        "test:live-with-test-validator:setup": "./scripts/setup-test-validator.sh"
+      },
+      "dependencies": {
+        "bs58": "^4.0.1",
+        "bn.js": "^5.2.1",
+        "borsh": "^0.7.0",
+        "buffer": "6.0.3",
+        "jayson": "^4.1.1",
+        "node-fetch": "^2.7.0",
+        "superstruct": "^2.0.2",
+        "@noble/curves": "^1.4.2",
+        "@noble/hashes": "^1.4.0",
+        "bigint-buffer": "^1.1.5",
+        "@babel/runtime": "^7.25.0",
+        "agentkeepalive": "^4.5.0",
+        "rpc-websockets": "^9.0.2",
+        "@solana/buffer-layout": "^4.0.1",
+        "fast-stable-stringify": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "lorisleiva"
+      },
+      "dist": {
+        "unpackedSize": 10949222
+      }
+    },
+    "1.95.2": {
+      "name": "@solana/web3.js",
+      "version": "1.95.2",
+      "scripts": {
+        "dev": "cross-env NODE_ENV=development rollup -c --watch",
+        "clean": "rimraf ./doc ./declarations ./lib",
+        "test:lint": "eslint src/ test/ --ext .js,.ts",
+        "test:live": "TEST_LIVE=1 pnpm run test:unit:node",
+        "compile:js": "cross-env NODE_ENV=production rollup -c",
+        "compile:docs": "typedoc --treatWarningsAsErrors",
+        "test:lint:fix": "eslint src/ test/ --fix --ext .js,.ts",
+        "test:prettier": "prettier --check '{,{src,test}/**/}*.{j,t}s'",
+        "build:fixtures": "set -ex; ./test/fixtures/noop-program/build.sh",
+        "prepublishOnly": "pnpm pkg delete devDependencies",
+        "test:typecheck": "tsc --noEmit",
+        "test:unit:node": "cross-env NODE_ENV=test NODE_OPTIONS='--import tsx' mocha './test/**/*.test.ts'",
+        "compile:typedefs": "./scripts/typegen.sh",
+        "test:prettier:fix": "pnpm prettier --write '{,{src,test}/**/}*.{j,t}s'",
+        "publish-packages-legacy": "semantic-release --repository-url git@github.com:solana-labs/solana-web3.js.git",
+        "test:live-with-test-validator": "start-server-and-test '../../scripts/start-shared-test-validator.sh' http://127.0.0.1:8899/health test:live"
+      },
+      "dependencies": {
+        "bs58": "^4.0.1",
+        "bn.js": "^5.2.1",
+        "borsh": "^0.7.0",
+        "buffer": "6.0.3",
+        "jayson": "^4.1.1",
+        "node-fetch": "^2.7.0",
+        "superstruct": "^2.0.2",
+        "@noble/curves": "^1.4.2",
+        "@noble/hashes": "^1.4.0",
+        "bigint-buffer": "^1.1.5",
+        "@babel/runtime": "^7.24.8",
+        "agentkeepalive": "^4.5.0",
+        "rpc-websockets": "^9.0.2",
+        "@solana/buffer-layout": "^4.0.1",
+        "fast-stable-stringify": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "lorisleiva"
+      },
+      "dist": {
+        "unpackedSize": 10936093
+      }
+    },
+    "1.95.1": {
+      "name": "@solana/web3.js",
+      "version": "1.95.1",
+      "scripts": {
+        "dev": "cross-env NODE_ENV=development rollup -c --watch",
+        "clean": "rimraf ./doc ./declarations ./lib",
+        "test:lint": "eslint src/ test/ --ext .js,.ts",
+        "test:live": "TEST_LIVE=1 pnpm run test:unit:node",
+        "compile:js": "cross-env NODE_ENV=production rollup -c",
+        "compile:docs": "typedoc --treatWarningsAsErrors",
+        "test:lint:fix": "eslint src/ test/ --fix --ext .js,.ts",
+        "test:prettier": "prettier --check '{,{src,test}/**/}*.{j,t}s'",
+        "build:fixtures": "set -ex; ./test/fixtures/noop-program/build.sh",
+        "prepublishOnly": "pnpm pkg delete devDependencies",
+        "test:typecheck": "tsc --noEmit",
+        "test:unit:node": "cross-env NODE_ENV=test NODE_OPTIONS='--import tsx' mocha './test/**/*.test.ts'",
+        "compile:typedefs": "./scripts/typegen.sh",
+        "test:prettier:fix": "pnpm prettier --write '{,{src,test}/**/}*.{j,t}s'",
+        "publish-packages-legacy": "semantic-release --repository-url git@github.com:solana-labs/solana-web3.js.git",
+        "test:live-with-test-validator": "start-server-and-test '../../scripts/start-shared-test-validator.sh' http://127.0.0.1:8899/health test:live"
+      },
+      "dependencies": {
+        "bs58": "^4.0.1",
+        "bn.js": "^5.2.1",
+        "borsh": "^0.7.0",
+        "buffer": "6.0.3",
+        "jayson": "^4.1.1",
+        "node-fetch": "^2.7.0",
+        "superstruct": "^2.0.2",
+        "@noble/curves": "^1.4.2",
+        "@noble/hashes": "^1.4.0",
+        "bigint-buffer": "^1.1.5",
+        "@babel/runtime": "^7.24.8",
+        "agentkeepalive": "^4.5.0",
+        "rpc-websockets": "^9.0.2",
+        "@solana/buffer-layout": "^4.0.1",
+        "fast-stable-stringify": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "lorisleiva"
+      },
+      "dist": {
+        "unpackedSize": 10936129
+      }
+    }
+  },
+  "time": {
+    "created": "2018-08-22T22:59:47.673Z",
+    "1.95.6": "2024-12-03T15:10:07.122Z",
+    "1.95.5": "2024-11-20T19:37:22.258Z",
+    "1.95.4": "2024-10-17T21:02:04.501Z",
+    "1.95.3": "2024-08-21T00:30:04.048Z",
+    "1.95.2": "2024-07-26T13:49:00.799Z",
+    "1.95.1": "2024-07-17T22:05:07.681Z"
+  }
+}

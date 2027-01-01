@@ -1,0 +1,127 @@
+{
+  "name": "synckit",
+  "dist-tags": {},
+  "versions": {
+    "0.11.8": {
+      "name": "synckit",
+      "version": "0.11.8",
+      "dependencies": {
+        "@pkgr/core": "^0.2.4"
+      },
+      "_npmUser": {
+        "name": "jounqin"
+      },
+      "engines": {
+        "node": "^14.18.0 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 98150,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/synckit@0.11.8",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    },
+    "0.11.7": {
+      "name": "synckit",
+      "version": "0.11.7",
+      "dependencies": {
+        "@pkgr/core": "^0.2.4"
+      },
+      "_npmUser": {
+        "name": "jounqin"
+      },
+      "engines": {
+        "node": "^14.18.0 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 98204,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/synckit@0.11.7",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    },
+    "0.11.6": {
+      "name": "synckit",
+      "version": "0.11.6",
+      "dependencies": {
+        "@pkgr/core": "^0.2.4"
+      },
+      "_npmUser": {
+        "name": "jounqin"
+      },
+      "engines": {
+        "node": "^14.18.0 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 97865,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/synckit@0.11.6",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    },
+    "0.11.5": {
+      "name": "synckit",
+      "version": "0.11.5",
+      "dependencies": {
+        "tslib": "^2.8.1",
+        "@pkgr/core": "^0.2.4"
+      },
+      "_npmUser": {
+        "name": "jounqin"
+      },
+      "engines": {
+        "node": "^14.18.0 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 98784,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/synckit@0.11.5",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    },
+    "0.11.4": {
+      "name": "synckit",
+      "version": "0.11.4",
+      "dependencies": {
+        "tslib": "^2.8.1",
+        "@pkgr/core": "^0.2.3"
+      },
+      "_npmUser": {
+        "name": "jounqin"
+      },
+      "engines": {
+        "node": "^14.18.0 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 92955,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/synckit@0.11.4",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    }
+  },
+  "time": {
+    "created": "2021-04-26T05:32:31.641Z",
+    "0.11.9": "2025-07-18T16:27:27.581Z",
+    "0.11.8": "2025-05-30T05:28:21.896Z",
+    "0.11.7": "2025-05-30T02:36:08.147Z",
+    "0.11.6": "2025-05-17T10:05:15.540Z",
+    "0.11.5": "2025-05-14T05:52:16.373Z",
+    "0.11.4": "2025-04-14T15:44:22.983Z"
+  }
+}

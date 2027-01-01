@@ -1,0 +1,127 @@
+{
+  "name": "coa",
+  "dist-tags": {},
+  "versions": {
+    "2.0.2": {
+      "name": "coa",
+      "version": "2.0.2",
+      "scripts": {
+        "clean": "rm -r .nyc_output coverage",
+        "coverage": "nyc --reporter=text --reporter=html mocha; echo; echo 'Open coverage/index.html file in your browser'",
+        "coveralls": "nyc report --reporter=text-lcov | coveralls",
+        "lint": "eslint .",
+        "pretest": "npm run lint",
+        "test": "nyc mocha"
+      },
+      "dependencies": {
+        "@types/q": "^1.5.1",
+        "chalk": "^2.4.1",
+        "q": "^1.1.2"
+      },
+      "_npmUser": {
+        "name": "qfox"
+      },
+      "engines": {
+        "node": ">= 4.0"
+      },
+      "dist": {
+        "unpackedSize": 72481
+      }
+    },
+    "2.0.1": {
+      "name": "coa",
+      "version": "2.0.1",
+      "scripts": {
+        "clean": "rm -r .nyc_output coverage",
+        "coverage": "nyc --reporter=text --reporter=html mocha; echo; echo 'Open coverage/index.html file in your browser'",
+        "coveralls": "nyc report --reporter=text-lcov | coveralls",
+        "lint": "eslint .",
+        "pretest": "npm run lint",
+        "test": "nyc mocha"
+      },
+      "dependencies": {
+        "q": "^1.1.2"
+      },
+      "_npmUser": {
+        "name": "qfox"
+      },
+      "engines": {
+        "node": ">= 4.0"
+      },
+      "dist": {}
+    },
+    "2.0.0": {
+      "name": "coa",
+      "version": "2.0.0",
+      "scripts": {
+        "clean": "rm -r .nyc_output coverage",
+        "coverage": "nyc --reporter=text --reporter=html mocha; echo; echo 'Open coverage/index.html file in your browser'",
+        "coveralls": "nyc report --reporter=text-lcov | coveralls",
+        "lint": "eslint .",
+        "pretest": "npm run lint",
+        "test": "nyc mocha"
+      },
+      "dependencies": {
+        "q": "^1.1.2"
+      },
+      "_npmUser": {
+        "name": "qfox"
+      },
+      "engines": {
+        "node": ">= 4.0"
+      },
+      "dist": {}
+    },
+    "1.0.4": {
+      "name": "coa",
+      "version": "1.0.4",
+      "scripts": {
+        "test": "make test",
+        "coverage": "make coverage"
+      },
+      "dependencies": {
+        "q": "^1.1.2"
+      },
+      "optionalDependencies": {},
+      "_npmUser": {
+        "name": "qfox"
+      },
+      "engines": {
+        "node": ">= 0.8.0"
+      },
+      "dist": {}
+    },
+    "1.0.3": {
+      "name": "coa",
+      "version": "1.0.3",
+      "scripts": {
+        "clean": "rm -r .nyc_output coverage",
+        "coverage": "nyc --reporter=text --reporter=html mocha; echo; echo 'Open coverage/index.html file in your browser'",
+        "coveralls": "nyc report --reporter=text-lcov | coveralls",
+        "lint": "eslint .",
+        "pretest": "npm run lint",
+        "test": "nyc mocha"
+      },
+      "dependencies": {
+        "q": "^1.1.2"
+      },
+      "_npmUser": {
+        "name": "qfox"
+      },
+      "deprecated": "Please upgrade to 1.0.4 for node 0.10, 0.12, or to 2.0+ for node 4+",
+      "engines": {
+        "node": ">= 4.0"
+      },
+      "dist": {}
+    }
+  },
+  "time": {
+    "created": "2011-07-19T22:07:50.546Z",
+    "2.0.3": "2021-11-04T13:02:34.339Z",
+    "2.0.2": "2018-12-11T01:33:27.419Z",
+    "2.0.1": "2018-01-10T20:45:24.906Z",
+    "2.0.0": "2017-07-07T20:26:42.901Z",
+    "1.0.4": "2017-07-07T20:24:38.249Z",
+    "1.0.3": "2017-06-10T20:08:41.410Z"
+  }
+}

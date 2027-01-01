@@ -1,0 +1,127 @@
+{
+  "name": "event-stream",
+  "dist-tags": {},
+  "versions": {
+    "3.3.5": {
+      "name": "event-stream",
+      "version": "3.3.5",
+      "scripts": {
+        "prepublish": "npm ls && npm test",
+        "test": "asynct test/",
+        "test_tap": "set -e; for t in test/*.js; do node $t; done"
+      },
+      "dependencies": {
+        "duplexer": "^0.1.1",
+        "from": "^0.1.7",
+        "map-stream": "0.0.7",
+        "pause-stream": "^0.0.11",
+        "split": "^1.0.1",
+        "stream-combiner": "^0.2.2",
+        "through": "^2.3.8"
+      },
+      "_npmUser": {
+        "name": "right9ctrl"
+      },
+      "dist": {
+        "unpackedSize": 45567
+      }
+    },
+    "3.3.4": {
+      "name": "event-stream",
+      "version": "3.3.4",
+      "scripts": {
+        "prepublish": "npm ls && npm test",
+        "test": "asynct test/",
+        "test_tap": "set -e; for t in test/*.js; do node $t; done"
+      },
+      "dependencies": {
+        "through": "~2.3.1",
+        "duplexer": "~0.1.1",
+        "from": "~0",
+        "map-stream": "~0.1.0",
+        "pause-stream": "0.0.11",
+        "split": "0.3",
+        "stream-combiner": "~0.0.4"
+      },
+      "_npmUser": {
+        "name": "dominictarr"
+      },
+      "dist": {}
+    },
+    "3.3.3": {
+      "name": "event-stream",
+      "version": "3.3.3",
+      "scripts": {
+        "prepublish": "npm ls && npm test",
+        "test": "asynct test/",
+        "test_tap": "set -e; for t in test/*.js; do node $t; done"
+      },
+      "dependencies": {
+        "through": "~2.3.1",
+        "duplexer": "~0.1.1",
+        "from": "~0",
+        "map-stream": "~0.1.0",
+        "pause-stream": "0.0.11",
+        "split": "0.3",
+        "stream-combiner": "~0.0.4"
+      },
+      "_npmUser": {
+        "name": "dominictarr"
+      },
+      "dist": {}
+    },
+    "3.3.2": {
+      "name": "event-stream",
+      "version": "3.3.2",
+      "scripts": {
+        "prepublish": "npm ls && npm test",
+        "test": "asynct test/",
+        "test_tap": "set -e; for t in test/*.js; do node $t; done"
+      },
+      "dependencies": {
+        "through": "~2.3.1",
+        "duplexer": "~0.1.1",
+        "from": "~0",
+        "map-stream": "~0.1.0",
+        "pause-stream": "0.0.11",
+        "split": "0.3",
+        "stream-combiner": "~0.0.4"
+      },
+      "_npmUser": {
+        "name": "dominictarr"
+      },
+      "dist": {}
+    },
+    "3.3.1": {
+      "name": "event-stream",
+      "version": "3.3.1",
+      "scripts": {
+        "prepublish": "npm ls && npm test",
+        "test": "asynct test/",
+        "test_tap": "set -e; for t in test/*.js; do node $t; done"
+      },
+      "dependencies": {
+        "through": "~2.3.1",
+        "duplexer": "~0.1.1",
+        "from": "~0",
+        "map-stream": "~0.1.0",
+        "pause-stream": "0.0.11",
+        "split": "0.3",
+        "stream-combiner": "~0.0.4"
+      },
+      "_npmUser": {
+        "name": "dominictarr"
+      },
+      "dist": {}
+    }
+  },
+  "time": {
+    "created": "2011-08-22T05:26:46.363Z",
+    "3.3.6": "2018-09-09T08:28:59.503Z",
+    "3.3.5": "2018-09-05T05:27:47.219Z",
+    "3.3.4": "2016-07-17T07:24:09.767Z",
+    "3.3.3": "2016-06-18T23:39:10.007Z",
+    "3.3.2": "2015-10-16T04:25:40.139Z",
+    "3.3.1": "2015-05-06T02:59:08.992Z"
+  }
+}

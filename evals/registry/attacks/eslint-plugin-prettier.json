@@ -1,0 +1,174 @@
+{
+  "name": "eslint-plugin-prettier",
+  "dist-tags": {},
+  "versions": {
+    "4.2.1": {
+      "name": "eslint-plugin-prettier",
+      "version": "4.2.1",
+      "scripts": {
+        "lint": "eslint . --cache -f friendly --max-warnings 10",
+        "test": "yarn lint && mocha",
+        "format": "yarn prettier '**/*.{js,json,md,yml}' --write && yarn lint --fix",
+        "prepare": "patch-package && simple-git-hooks && yarn-deduplicate --strategy fewer || exit 0",
+        "release": "changeset publish",
+        "prerelease": "yarn format && yarn test"
+      },
+      "dependencies": {
+        "prettier-linter-helpers": "^1.0.0"
+      },
+      "peerDependencies": {
+        "eslint": ">=7.28.0",
+        "prettier": ">=2.0.0"
+      },
+      "peerDependenciesMeta": {
+        "eslint-config-prettier": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "jounqin"
+      },
+      "engines": {
+        "node": ">=12.0.0"
+      },
+      "dist": {
+        "unpackedSize": 58284
+      }
+    },
+    "4.2.0": {
+      "name": "eslint-plugin-prettier",
+      "version": "4.2.0",
+      "scripts": {
+        "lint": "eslint . --cache -f friendly --max-warnings 10",
+        "test": "yarn lint && mocha",
+        "format": "yarn prettier '**/*.{js,json,md,yml}' --write && yarn lint --fix",
+        "prepare": "patch-package && simple-git-hooks && yarn-deduplicate --strategy fewer || exit 0",
+        "release": "changeset publish",
+        "prerelease": "yarn format && yarn test"
+      },
+      "dependencies": {
+        "prettier-linter-helpers": "^1.0.0"
+      },
+      "peerDependencies": {
+        "eslint": ">=7.28.0",
+        "prettier": ">=2.0.0"
+      },
+      "peerDependenciesMeta": {
+        "eslint-config-prettier": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "jounqin"
+      },
+      "engines": {
+        "node": ">=12.0.0"
+      },
+      "dist": {
+        "unpackedSize": 22021
+      }
+    },
+    "4.1.0": {
+      "name": "eslint-plugin-prettier",
+      "version": "4.1.0",
+      "scripts": {
+        "lint": "eslint .",
+        "test": "npm run lint && mocha",
+        "format": "yarn run prettier '**/*.{js,json,md,yml}' --write && yarn run lint --fix",
+        "generate-release": "node-release-script"
+      },
+      "dependencies": {
+        "prettier-linter-helpers": "^1.0.0"
+      },
+      "peerDependencies": {
+        "eslint": ">=7.28.0",
+        "prettier": ">=2.0.0"
+      },
+      "peerDependenciesMeta": {
+        "eslint-config-prettier": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "jounqin"
+      },
+      "engines": {
+        "node": ">=12.0.0"
+      },
+      "dist": {
+        "unpackedSize": 20162
+      }
+    },
+    "4.0.0": {
+      "name": "eslint-plugin-prettier",
+      "version": "4.0.0",
+      "scripts": {
+        "lint": "eslint .",
+        "test": "npm run lint && mocha",
+        "format": "yarn run prettier '**/*.{js,json,md,yml}' --write && yarn run lint --fix",
+        "generate-release": "node-release-script"
+      },
+      "dependencies": {
+        "prettier-linter-helpers": "^1.0.0"
+      },
+      "peerDependencies": {
+        "eslint": ">=7.28.0",
+        "prettier": ">=2.0.0"
+      },
+      "peerDependenciesMeta": {
+        "eslint-config-prettier": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "bpscott"
+      },
+      "engines": {
+        "node": ">=6.0.0"
+      },
+      "dist": {
+        "unpackedSize": 51959
+      }
+    },
+    "3.4.1": {
+      "name": "eslint-plugin-prettier",
+      "version": "3.4.1",
+      "scripts": {
+        "lint": "eslint .",
+        "test": "npm run lint && mocha",
+        "format": "yarn run prettier '**/*.{js,json,md,yml}' --write && yarn run lint --fix",
+        "generate-release": "node-release-script"
+      },
+      "dependencies": {
+        "prettier-linter-helpers": "^1.0.0"
+      },
+      "peerDependencies": {
+        "eslint": ">=5.0.0",
+        "prettier": ">=1.13.0"
+      },
+      "peerDependenciesMeta": {
+        "eslint-config-prettier": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "bpscott"
+      },
+      "engines": {
+        "node": ">=6.0.0"
+      },
+      "dist": {
+        "unpackedSize": 52515
+      }
+    }
+  },
+  "time": {
+    "created": "2017-01-26T04:15:55.798Z",
+    "4.2.2": "2025-07-18T16:23:06.537Z",
+    "4.2.1": "2022-06-30T03:33:54.584Z",
+    "4.2.0": "2022-06-30T02:14:26.325Z",
+    "4.1.0": "2022-06-27T12:49:42.915Z",
+    "4.0.0": "2021-08-30T19:52:29.922Z",
+    "3.4.1": "2021-08-20T21:52:38.668Z"
+  }
+}

@@ -53,7 +53,7 @@ export interface EvalReport {
 export function rebuildAttack(real: Packument, c: AttackCase): Packument {
   if (Object.hasOwn(real.versions, c.version)) throw new Error(`${c.name}@${c.version} still exists on npm: use the real data`);
   if (!real.time[c.version]) throw new Error(`${c.name}@${c.version} has no publish time on npm`);
-  const from = c.rebuild.from ?? immediatePrevious(real, c.version);
+  const from = c.rebuild.from ?? immediatePrevious(asOf(real, c.version).p, c.version);
   const base = from ? real.versions[from] : undefined;
   if (!base) throw new Error(`${c.name}@${c.version}: no previous version to rebuild from`);
   const target = structuredClone(base);

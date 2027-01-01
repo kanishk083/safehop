@@ -1,0 +1,123 @@
+{
+  "name": "is",
+  "dist-tags": {},
+  "versions": {
+    "3.3.0": {
+      "name": "is",
+      "version": "3.3.0",
+      "scripts": {
+        "jscs": "jscs *.js */*.js",
+        "lint": "npm run jscs && npm run eslint",
+        "test": "npm run --silent tests-only",
+        "eslint": "eslint .",
+        "pretest": "npm run lint",
+        "coverage": "covert test/index.js",
+        "prepublish": "safe-publish-latest",
+        "tests-only": "node test/index.js",
+        "coverage-quiet": "covert test/index.js --quiet"
+      },
+      "dependencies": {},
+      "_npmUser": {
+        "name": "ljharb"
+      },
+      "engines": {
+        "node": "*"
+      },
+      "dist": {
+        "unpackedSize": 57468
+      }
+    },
+    "3.2.1": {
+      "name": "is",
+      "version": "3.2.1",
+      "scripts": {
+        "jscs": "jscs *.js */*.js",
+        "lint": "npm run jscs && npm run eslint",
+        "test": "npm run --silent tests-only",
+        "eslint": "eslint *.js */*.js",
+        "pretest": "npm run lint",
+        "coverage": "covert test/index.js",
+        "prepublish": "safe-publish-latest",
+        "tests-only": "node test/index.js",
+        "coverage-quiet": "covert test/index.js --quiet"
+      },
+      "dependencies": {},
+      "_npmUser": {
+        "name": "ljharb"
+      },
+      "engines": {
+        "node": "*"
+      },
+      "dist": {}
+    },
+    "3.2.0": {
+      "name": "is",
+      "version": "3.2.0",
+      "scripts": {
+        "jscs": "jscs *.js */*.js",
+        "lint": "npm run jscs && npm run eslint",
+        "test": "npm run --silent tests-only",
+        "eslint": "eslint *.js */*.js",
+        "pretest": "npm run lint",
+        "coverage": "covert test/index.js",
+        "tests-only": "node test/index.js",
+        "coverage-quiet": "covert test/index.js --quiet"
+      },
+      "dependencies": {},
+      "_npmUser": {
+        "name": "ljharb"
+      },
+      "engines": {
+        "node": "*"
+      },
+      "dist": {}
+    },
+    "3.1.0": {
+      "name": "is",
+      "version": "3.1.0",
+      "scripts": {
+        "jscs": "jscs *.js */*.js",
+        "lint": "npm run jscs && npm run eslint",
+        "test": "npm run lint && node test/index.js",
+        "eslint": "eslint *.js */*.js",
+        "coverage": "covert test/index.js",
+        "coverage-quiet": "covert test/index.js --quiet"
+      },
+      "dependencies": {},
+      "_npmUser": {
+        "name": "ljharb"
+      },
+      "engines": {
+        "node": "*"
+      },
+      "dist": {}
+    },
+    "3.0.1": {
+      "name": "is",
+      "version": "3.0.1",
+      "scripts": {
+        "lint": "jscs *.js */*.js",
+        "test": "npm run lint && node test/index.js",
+        "coverage": "covert test/index.js",
+        "coverage-quiet": "covert test/index.js --quiet"
+      },
+      "dependencies": {},
+      "_npmUser": {
+        "name": "ljharb"
+      },
+      "engines": {
+        "node": "*"
+      },
+      "dist": {}
+    }
+  },
+  "time": {
+    "created": "2011-11-19T23:50:28.498Z",
+    "3.3.1": "2025-07-19T11:40:30.778Z",
+    "3.3.0": "2018-12-14T21:51:39.814Z",
+    "3.2.1": "2017-02-27T18:41:40.057Z",
+    "3.2.0": "2016-10-25T02:12:57.235Z",
+    "3.1.0": "2015-09-19T15:29:02.569Z",
+    "3.0.1": "2015-02-22T19:24:08.207Z"
+  }
+}

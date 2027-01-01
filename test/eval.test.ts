@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -68,6 +68,15 @@ describe("rebuildAttack", () => {
 
   it("refuses a version npm has no publish time for", () => {
     expect(() => rebuildAttack(packument(), { ...attack({}), version: "1.1.5" })).toThrow(/no publish time/);
+  });
+
+  it("never rebuilds from a lower version published after the attack", () => {
+    const p = packument();
+    p.versions["1.1.0"] = v("1.1.0", { scripts: { test: "x" } });
+    p.versions["1.0.9"] = v("1.0.9", { scripts: { later: "y" } });
+    p.time["1.1.0"] = "2022-06-01T00:00:00.000Z";
+    p.time["1.0.9"] = "2021-01-01T00:00:00.000Z";
+    expect(rebuildAttack(p, attack({})).versions["1.1.1"]?.scripts).toEqual({ later: "y" });
   });
 
   it("uses the named base version when given", () => {
@@ -166,4 +175,13 @@ describe("runEval", () => {
     expect(text).toContain("Clean releases blocked:   0/2");
     expect(text).not.toContain(dir);
   });
+});
+
+describe("published score", () => {
+  it("README shows exactly what npm run eval prints", async () => {
+    const readme = readFileSync("README.md", "utf8");
+    const block = readme.match(/<!-- eval:start -->\n```text\n([\s\S]*?)```\n<!-- eval:end -->/);
+    expect(block, "README.md needs an eval block; run npm run eval -- --write-readme").not.toBeNull();
+    expect(block?.[1]).toBe(formatReport(await runEval("evals")));
+  }, 120_000);
 });
