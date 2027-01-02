@@ -16,6 +16,8 @@ interface Job {
 interface Out extends ParsedCommand {
   nested: Job[];
 }
+const DIRECTORY_COMMANDS = new Set(["cd", "chdir", "pushd", "set-location", "sl"]);
+const DIRECTORY_FLAGS = new Set(["--prefix", "--cwd", "--dir", "-C", "--workspace", "-w", "--filter", "-F", "--workspace-dir", "--lockfile-dir"]);
 
 const PMS = new Set(["npm", "pnpm", "yarn", "bun", "npx", "pnpx", "bunx"]);
 const RUNNERS = new Set(["npx", "pnpx", "bunx"]);
@@ -156,8 +158,16 @@ export async function analyzeScript(
     const r = await analyzeScript(await reparse(job.code, job.shell), job.shell, reparse, depth + 1);
     out.specs.push(...r.specs);
     out.concerns.push(...r.concerns);
+    if (r.mayChangeCwd) out.mayChangeCwd = true;
+    if (r.mayUseOtherRegistry) out.mayUseOtherRegistry = true;
+    if (r.bareInstall) out.bareInstall = true;
   }
-  return { specs: [...new Set(out.specs)], concerns: [...new Set(out.concerns)] };
+  return {
+    specs: [...new Set(out.specs)], concerns: [...new Set(out.concerns)],
+    ...(out.mayChangeCwd ? { mayChangeCwd: true as const } : {}),
+    ...(out.mayUseOtherRegistry ? { mayUseOtherRegistry: true as const } : {}),
+    ...(out.bareInstall ? { bareInstall: true as const } : {}),
+  };
 }
 
 /** The interpreter a pipeline stage or heredoc feeds: its first word after assignments, flags and pass-through prefixes. */
@@ -204,6 +214,7 @@ function analyzeCommand(c: SimpleCommand, shell: Shell, out: Out): void {
   // Rule 8: config files and registry variables, wherever they appear.
   if (texts.some((t) => CONFIG_FILE.test(t)) || c.redirects.some((r) => r.target && CONFIG_FILE.test(text(r.target)))) {
     out.concerns.push(CONFIG_FILE_CONCERN);
+    out.mayUseOtherRegistry = true;
   }
   configVarConcern(texts, out);
   heredocs(c, out);
@@ -213,6 +224,7 @@ function analyzeCommand(c: SimpleCommand, shell: Shell, out: Out): void {
   // Rule 1: a program named by a variable could be anything, a package manager included.
   if (head.kind === "dynamic") return void out.concerns.push(variable(head.text));
   const name = tool(head.value);
+  if (DIRECTORY_COMMANDS.has(name)) out.mayChangeCwd = true;
   const wrapped = WRAPPERS.has(name) || PASS_THROUGH.has(name);
   if (wrapped) {
     // After a wrapper any dynamic word could be the program, except a visible `NAME=` value.
@@ -295,6 +307,7 @@ function assignConcern(a: Assign, out: Out): void {
     envConcern(`${a.name}=${a.value.value}`, out);
   } else if (CONFIG_VAR.test(a.name)) {
     out.concerns.push(`sets ${clean(a.name)} to a value only known at run time, which can point installs away from ${OFFICIAL_REGISTRY}`);
+    out.mayUseOtherRegistry = true;
   }
 }
 
@@ -304,6 +317,7 @@ function configVarConcern(texts: string[], out: Out): void {
   const urls = texts.join(" ").match(/https?:\/\/[^\s"';]+/g) ?? [];
   if (/config/i.test(m[2] ?? "") || urls.length === 0 || urls.some((u) => !official(u))) {
     out.concerns.push(`sets ${clean(m[0])}, which can point installs away from ${OFFICIAL_REGISTRY}`);
+    out.mayUseOtherRegistry = true;
   }
 }
 
@@ -496,6 +510,7 @@ function envConcern(assignment: string, out: Out): void {
   if (!CONFIG_VAR.test(key)) return;
   if (/registry/i.test(key) && official(value)) return;
   out.concerns.push(`${clean(key)} points the install at "${clean(value)}", not ${OFFICIAL_REGISTRY}`);
+  out.mayUseOtherRegistry = true;
 }
 
 interface FlagStep {
@@ -510,10 +525,12 @@ function flagStep(pm: string, tokens: string[], i: number, out: Out, beforeSub: 
   if (t === "--") return { consumed: 1 };
   const eq = t.indexOf("=");
   const flag = eq > 0 ? t.slice(0, eq) : t;
+  if (DIRECTORY_FLAGS.has(flag)) out.mayChangeCwd = true;
   if (flag === "--registry" || /^--@[^:]+:registry$/.test(flag) || CONFIG_FLAGS.has(flag)) {
     const value = eq > 0 ? t.slice(eq + 1) : (next ?? "");
     if (!(flag === "--registry" || flag.endsWith(":registry")) || !official(value)) {
       out.concerns.push(`${clean(flag)} points the install at "${clean(value)}", not ${OFFICIAL_REGISTRY}`);
+      out.mayUseOtherRegistry = true;
     }
     return { consumed: eq > 0 ? 1 : 2 };
   }
@@ -562,7 +579,10 @@ function parsePm(pm: string, rest: string[], out: Out, viaXargs: boolean): void 
   let args = rest.slice(i + 1);
   if (pm === "yarn" && sub === "global") [sub, args] = [args[0], args.slice(1)];
   else if (pm === "yarn" && sub === "workspace") [sub, args] = [args[1], args.slice(2)];
-  if (sub === undefined) return;
+  if (sub === undefined) {
+    if (pm === "yarn") out.bareInstall = true;
+    return;
+  }
   const runs = (pm === "npm" && (sub === "exec" || sub === "x")) || ((pm === "pnpm" || pm === "yarn") && sub === "dlx") || (pm === "bun" && sub === "x");
   if (named.length && !runs) {
     out.concerns.push(`--package given to ${pm} ${clean(sub)}, where Safehop does not know its effect`);
@@ -574,6 +594,7 @@ function parsePm(pm: string, rest: string[], out: Out, viaXargs: boolean): void 
     const setArgs = sub === "set" ? ["set", ...args] : args;
     if (setArgs.includes("set") && setArgs.some((t) => /registry|userconfig|globalconfig/i.test(t))) {
       out.concerns.push(`${pm} config changes the package registry settings`);
+      out.mayUseOtherRegistry = true;
     } else if (pm === "npm" && setArgs.includes("set")) {
       // `npm config set key value` or `key=value`: the same settings as npm_config_* variables.
       const kv = setArgs.slice(setArgs.indexOf("set") + 1).filter((t) => !t.startsWith("-"));
@@ -582,7 +603,15 @@ function parsePm(pm: string, rest: string[], out: Out, viaXargs: boolean): void 
     }
     return;
   }
-  if (INSTALL[pm]?.has(sub)) return addSpecs(out, positionals(pm, args, out));
+  if (INSTALL[pm]?.has(sub)) {
+    const packages = positionals(pm, args, out);
+    if (packages.length === 0) out.bareInstall = true;
+    return addSpecs(out, packages);
+  }
+  if (pm === "npm" && new Set(["ci", "clean-install", "ic", "install-clean", "cit"]).has(sub)) {
+    out.bareInstall = true;
+    return;
+  }
   if (pm === "npm" && (sub === "exec" || sub === "x")) return runner(pm, args, out, true, named);
   if (((pm === "pnpm" || pm === "yarn") && sub === "dlx") || (pm === "bun" && sub === "x")) return runner(pm, args, out, false, named);
   if ((pm === "pnpm" || pm === "yarn") && sub === "exec") return parseSegment(args, out, false);

@@ -157,6 +157,14 @@ Then add this to `~/.claude/settings.json` (all projects) or `.claude/settings.j
 A network failure, a check that takes longer than 25 seconds, or an error inside Safehop never silently
 lets an install through: each one becomes a question to you.
 
+For named packages, the hook reads `.npmrc` registry selectors in the current directory, its ancestors,
+and your user and global npm config files (including paths set through npm's environment variables). If a scope
+points away from the public npm registry, Safehop does not send that package name to npm or OSV and asks
+you to approve the install. A whole-registry override also asks without checking those package names.
+The nearest project setting takes precedence over the user setting. Auth tokens are ignored, never
+shown in the reason, and never sent to Safehop's lookup services. If the command changes directory or selects
+another project directory, Safehop asks because it cannot reliably identify that project's `.npmrc`.
+
 **How the hook reads a command.** Each command is read by a real parser for the shell that will run it:
 Bash tool commands by [sh-syntax](https://www.npmjs.com/package/sh-syntax) (the mvdan/sh bash parser),
 PowerShell tool commands by PowerShell's own parser, which Safehop starts with the command on stdin and
@@ -365,15 +373,16 @@ Safehop is honest about what it does not do:
   for each one. Bash commands take about a millisecond.
 - **Installs with no package names are not checked.** `npm install`, `npm ci`, `pnpm install` and `yarn`
   install what package.json and the lockfile say. An agent that edits package.json and then runs a bare
-  `npm install` is not stopped (`npm pkg set dependencies.…` on the command line is flagged).
+  `npm install` is not stopped (`npm pkg set dependencies.…` on the command line is flagged). A whole-registry
+  `.npmrc` override still triggers a question before a bare install.
 - **Only the named packages are checked, not their dependencies.** A new dependency is reported as a
   `new-dependency` signal, but its own versions aren't checked yet.
 - **Indirect installs are not seen.** If an agent writes a script that installs packages and then runs
   it, the hook sees only `node script.js`.
-- **Project `.npmrc` registry settings are not read.** Safehop checks the public npm registry. Registry
-  flags and environment variables on the command itself are detected and sent to you to approve.
-- **Private packages are denied.** A package that exists only on a private registry is `not-found` on the
-  public one, so the hook denies it.
+- **Only the hook reads `.npmrc` registry selectors.** CLI and MCP checks still use the public npm
+  registry. The hook does not verify packages served by private registries; it asks you. Registry flags
+  and variables on the command itself are detected and sent to you to approve. Inherited npm registry
+  variables are also checked. Other package-manager config files are not resolved.
 
 ## How it compares
 

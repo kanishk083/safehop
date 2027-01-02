@@ -7,6 +7,12 @@ import type { Shell, ShellScript } from "./shell/types.js";
 export interface ParsedCommand {
   specs: string[];
   concerns: string[];
+  /** A cd or package-manager directory selector makes the hook input cwd unreliable for .npmrc. */
+  mayChangeCwd?: true;
+  /** Registry/config override on the command can make public lookup incorrect or disclose a name. */
+  mayUseOtherRegistry?: true;
+  /** A bare install can still consume a whole-registry override from .npmrc. */
+  bareInstall?: true;
 }
 
 /** Longer commands are not parsed at all, so parsing can never outlast the hook's deadline. */
@@ -28,5 +34,10 @@ export async function parseCommand(cmd: string, shell: Shell, opts: { powershell
   if (UNUSUAL_SPACE.test(cmd.replace(/\r\n/g, "\n"))) {
     concerns.push("contains unusual whitespace or control characters, which shells and Safehop may split differently");
   }
-  return { specs: [...new Set(out.specs)], concerns: [...new Set(concerns)] };
+  return {
+    specs: [...new Set(out.specs)], concerns: [...new Set(concerns)],
+    ...(out.mayChangeCwd ? { mayChangeCwd: true as const } : {}),
+    ...(out.mayUseOtherRegistry ? { mayUseOtherRegistry: true as const } : {}),
+    ...(out.bareInstall ? { bareInstall: true as const } : {}),
+  };
 }
