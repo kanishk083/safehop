@@ -17,7 +17,8 @@
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "dev": "tsx src/bin.ts"
+    "dev": "tsx src/bin.ts",
+    "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "@babel/parser": "8.1.9",

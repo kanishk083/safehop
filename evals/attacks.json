@@ -1,0 +1,316 @@
+{
+  "about": "Real npm attacks. npm removed each malicious version; it is rebuilt as a copy of the real previous version plus only the changes the sources establish. See evals/README.md.",
+  "cases": [
+    {
+      "name": "event-stream",
+      "version": "3.3.6",
+      "summary": "A new owner added flatmap-stream, which later shipped a wallet stealer.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-mh6f-8j2x-4483",
+        "https://github.com/dominictarr/event-stream/issues/116"
+      ],
+      "rebuild": {
+        "dependencies": {
+          "flatmap-stream": "^0.1.0"
+        }
+      },
+      "expected": "asked",
+      "note": "The attacker had been given publish rights and had already published 3.3.5, so the publisher was not new."
+    },
+    {
+      "name": "ua-parser-js",
+      "version": "0.7.29",
+      "summary": "Hijacked account published a cryptominer and password stealer.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-pjwm-rvh2-c87w",
+        "https://github.com/faisalman/ua-parser-js/issues/536"
+      ],
+      "rebuild": {
+        "scripts": {
+          "preinstall": "start /B node preinstall.js & node preinstall.js"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "coa",
+      "version": "2.0.3",
+      "summary": "Hijacked account published a Windows password stealer (Danabot).",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-73qr-pfmq-6rp8",
+        "https://www.cert.europa.eu/publications/security-advisories/2021-062/",
+        "https://github.com/veged/coa/issues/99"
+      ],
+      "rebuild": {
+        "scripts": {
+          "preinstall": "start /B node compile.js & node compile.js"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "rc",
+      "version": "1.2.9",
+      "summary": "Same campaign and payload as coa, the same day.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-g2q5-5433-rhrf",
+        "https://www.cert.europa.eu/publications/security-advisories/2021-062/"
+      ],
+      "rebuild": {
+        "scripts": {
+          "preinstall": "start /B node compile.js & node compile.js"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "eslint-scope",
+      "version": "3.7.2",
+      "summary": "Compromised maintainer account published an npm token stealer.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-hxxf-q3w9-4xgw",
+        "https://eslint.org/blog/2018/07/postmortem-for-malicious-package-publishes",
+        "https://github.com/eslint/eslint-scope/issues/39"
+      ],
+      "rebuild": {
+        "scripts": {
+          "postinstall": "node ./lib/build.js"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "node-ipc",
+      "version": "10.1.1",
+      "summary": "The maintainer added code that overwrote files on machines in Russia and Belarus.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-97m3-w2cp-4xx6",
+        "https://github.com/RIAEvangelist/node-ipc/issues/233"
+      ],
+      "rebuild": {},
+      "expected": "asked",
+      "note": "Published by the real maintainer, with no install hook and no new dependency: the payload ran when the library was used."
+    },
+    {
+      "name": "@solana/web3.js",
+      "version": "1.95.6",
+      "summary": "Phished publish access; a backdoor sent private keys to the attacker.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-jcxm-7wvp-g6p5",
+        "https://socket.dev/blog/supply-chain-attack-solana-web3-js-library"
+      ],
+      "rebuild": {},
+      "expected": "asked",
+      "note": "No install hook or new dependency; the publishing account is not named in the sources."
+    },
+    {
+      "name": "@rspack/core",
+      "version": "1.1.7",
+      "summary": "Stolen npm token published a cryptominer run from a postinstall script.",
+      "sources": [
+        "https://socket.dev/blog/rspack-supply-chain-attack",
+        "https://www.sonatype.com/blog/npm-packages-rspack-vant-compromised-blocked-by-sonatype",
+        "https://thehackernews.com/2024/12/rspack-npm-packages-compromised-with.html"
+      ],
+      "rebuild": {
+        "scripts": {
+          "postinstall": "(command not recorded in sources)"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "@lottiefiles/lottie-player",
+      "version": "2.0.5",
+      "summary": "Compromised token published code that drained crypto wallets in the browser.",
+      "sources": [
+        "https://osv.dev/vulnerability/MAL-2024-10301",
+        "https://github.com/LottieFiles/lottie-player/issues/254"
+      ],
+      "rebuild": {},
+      "expected": "asked",
+      "note": "Browser payload only: no install hook or new dependency."
+    },
+    {
+      "name": "eslint-config-prettier",
+      "version": "10.1.6",
+      "summary": "Phished maintainer token published a Windows malware loader run at install.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-f29h-pxvx-f335",
+        "https://github.com/prettier/eslint-config-prettier/issues/339",
+        "https://www.bleepingcomputer.com/news/security/popular-npm-linter-packages-hijacked-via-phishing-to-drop-malware/"
+      ],
+      "rebuild": {
+        "scripts": {
+          "install": "node install.js"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "is",
+      "version": "3.3.1",
+      "summary": "Hijacked package shipped a JavaScript malware loader.",
+      "sources": [
+        "https://osv.dev/vulnerability/MAL-2025-6020",
+        "https://github.com/enricomarino/is/commit/0fe137a5946e4ecb0e649bd7dea48d5415a242fc"
+      ],
+      "rebuild": {},
+      "expected": "asked",
+      "note": "No install hook or new dependency; the publishing account is not named in the sources."
+    },
+    {
+      "name": "nx",
+      "version": "21.5.0",
+      "summary": "Stolen token published a credential stealer run from postinstall (s1ngularity).",
+      "sources": [
+        "https://nx.dev/blog/s1ngularity-postmortem",
+        "https://github.com/nrwl/nx/security/advisories/GHSA-cxm3-wv7p-598c"
+      ],
+      "rebuild": {
+        "scripts": {
+          "postinstall": "(command not recorded in sources)"
+        },
+        "dropProvenance": true
+      },
+      "expected": "blocked",
+      "note": "The previous version already had a postinstall, so only the dropped provenance counts (the postmortem: the malicious packages lacked npm provenance)."
+    },
+    {
+      "name": "chalk",
+      "version": "5.6.1",
+      "summary": "Phished maintainer account published a crypto-transaction hijacker.",
+      "sources": [
+        "https://osv.dev/vulnerability/MAL-2025-46969",
+        "https://www.aikido.dev/blog/npm-debug-and-chalk-packages-compromised"
+      ],
+      "rebuild": {
+        "publisher": "qix"
+      },
+      "expected": "blocked",
+      "note": "Published from the qix account, which published none of chalk's previous 5 versions."
+    },
+    {
+      "name": "debug",
+      "version": "4.4.2",
+      "summary": "Same phished account and payload as chalk.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-4x49-vf9v-38px",
+        "https://github.com/debug-js/debug/issues/1005"
+      ],
+      "rebuild": {},
+      "expected": "asked",
+      "note": "qix was debug's usual publisher and the payload added no install hook."
+    },
+    {
+      "name": "@ctrl/tinycolor",
+      "version": "4.1.1",
+      "summary": "The Shai-Hulud worm published itself with a postinstall credential stealer.",
+      "sources": [
+        "https://osv.dev/vulnerability/MAL-2025-47141",
+        "https://www.wiz.io/blog/shai-hulud-npm-supply-chain-attack",
+        "https://checkmarx.com/zero-post/inside-shai-huluds-maw-how-the-npm-worm-exploits-and-propagates/"
+      ],
+      "rebuild": {
+        "scripts": {
+          "postinstall": "node bundle.js"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "@ledgerhq/connect-kit",
+      "version": "1.1.5",
+      "summary": "A phished former employee's account published a wallet drainer.",
+      "sources": [
+        "https://osv.dev/vulnerability/MAL-2023-8697"
+      ],
+      "rebuild": {},
+      "expected": "asked",
+      "note": "Browser payload, no install hook; the account name is not in the sources."
+    },
+    {
+      "name": "xrpl",
+      "version": "4.2.1",
+      "summary": "A compromised account published a backdoor that stole wallet keys.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-33qr-m49q-rxfx",
+        "https://thehackernews.com/2025/04/ripples-xrpljs-npm-package-backdoored.html"
+      ],
+      "rebuild": {
+        "publisher": "mukulljangid"
+      },
+      "expected": "blocked",
+      "note": "Published by mukulljangid, who published none of the previous 5 versions."
+    },
+    {
+      "name": "rand-user-agent",
+      "version": "1.0.110",
+      "summary": "An old automation token published a remote access trojan.",
+      "sources": [
+        "https://www.aikido.dev/blog/catching-a-rat-remote-access-trojian-rand-user-agent-supply-chain-compromise",
+        "https://www.bleepingcomputer.com/news/security/supply-chain-attack-hits-npm-package-with-45-000-weekly-downloads/"
+      ],
+      "rebuild": {},
+      "expected": "asked",
+      "note": "Payload in dist/index.js, no install hook, same account."
+    },
+    {
+      "name": "synckit",
+      "version": "0.11.9",
+      "summary": "Same phishing campaign as eslint-config-prettier.",
+      "sources": [
+        "https://osv.dev/vulnerability/MAL-2025-6026",
+        "https://www.bleepingcomputer.com/news/security/popular-npm-linter-packages-hijacked-via-phishing-to-drop-malware/"
+      ],
+      "rebuild": {
+        "scripts": {
+          "install": "(command not recorded in sources)"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "eslint-plugin-prettier",
+      "version": "4.2.2",
+      "summary": "Same phishing campaign as eslint-config-prettier.",
+      "sources": [
+        "https://osv.dev/vulnerability/MAL-2025-6023",
+        "https://www.bleepingcomputer.com/news/security/popular-npm-linter-packages-hijacked-via-phishing-to-drop-malware/"
+      ],
+      "rebuild": {
+        "scripts": {
+          "install": "(command not recorded in sources)"
+        }
+      },
+      "expected": "blocked"
+    },
+    {
+      "name": "@duckdb/node-api",
+      "version": "1.3.3",
+      "summary": "Phished account published the chalk/debug crypto hijacker.",
+      "sources": [
+        "https://osv.dev/vulnerability/GHSA-w62p-hx95-gf2c"
+      ],
+      "rebuild": {},
+      "expected": "asked",
+      "note": "Only prereleases came before, no install hook was added."
+    },
+    {
+      "name": "posthog-node",
+      "version": "4.18.1",
+      "summary": "The Shai-Hulud 2.0 worm published itself with a preinstall stealer.",
+      "sources": [
+        "https://osv.dev/vulnerability/MAL-2025-190925",
+        "https://posthog.com/blog/nov-24-shai-hulud-attack-post-mortem",
+        "https://www.microsoft.com/en-us/security/blog/2025/12/09/shai-hulud-2-0-guidance-for-detecting-investigating-and-defending-against-the-supply-chain-attack/"
+      ],
+      "rebuild": {
+        "scripts": {
+          "preinstall": "node setup_bun.js"
+        }
+      },
+      "expected": "blocked"
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "name": "@rspack/core",
+  "dist-tags": {},
+  "versions": {
+    "1.1.6": {
+      "name": "@rspack/core",
+      "version": "1.1.6",
+      "scripts": {
+        "dev": "pnpm run --stream /^dev:.*/",
+        "build": "tsc -b ./tsconfig.build.json && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "dev:js": "tsup --watch",
+        "dev:types": "tsc -w",
+        "build:force": "tsc -b ./tsconfig.build.json --force && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "doc-coverage": "node scripts/check-documentation-coverage.mjs",
+        "api-extractor": "api-extractor run --verbose",
+        "api-extractor:ci": "api-extractor run --verbose || diff temp/core.api.md etc/core.api.md",
+        "prepare-container-runtime": "node ./scripts/prepare-container-runtime.js"
+      },
+      "dependencies": {
+        "caniuse-lite": "^1.0.30001616",
+        "@rspack/binding": "1.1.6",
+        "@rspack/lite-tapable": "1.0.1",
+        "@module-federation/runtime-tools": "0.5.1"
+      },
+      "peerDependencies": {
+        "@swc/helpers": ">=0.5.1"
+      },
+      "peerDependenciesMeta": {
+        "@swc/helpers": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "hardfist"
+      },
+      "engines": {
+        "node": ">=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 1953015,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@rspack%2fcore@1.1.6",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    },
+    "1.1.5": {
+      "name": "@rspack/core",
+      "version": "1.1.5",
+      "scripts": {
+        "dev": "pnpm run --stream /^dev:.*/",
+        "build": "tsc -b ./tsconfig.build.json && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "dev:js": "tsup --watch",
+        "dev:types": "tsc -w",
+        "build:force": "tsc -b ./tsconfig.build.json --force && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "doc-coverage": "node scripts/check-documentation-coverage.mjs",
+        "api-extractor": "api-extractor run --verbose",
+        "api-extractor:ci": "api-extractor run --verbose || diff temp/core.api.md etc/core.api.md",
+        "prepare-container-runtime": "node ./scripts/prepare-container-runtime.js"
+      },
+      "dependencies": {
+        "caniuse-lite": "^1.0.30001616",
+        "@rspack/binding": "1.1.5",
+        "@rspack/lite-tapable": "1.0.1",
+        "@module-federation/runtime-tools": "0.5.1"
+      },
+      "peerDependencies": {
+        "@swc/helpers": ">=0.5.1"
+      },
+      "peerDependenciesMeta": {
+        "@swc/helpers": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "hardfist"
+      },
+      "engines": {
+        "node": ">=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 1950407,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@rspack%2fcore@1.1.5",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    },
+    "1.1.4": {
+      "name": "@rspack/core",
+      "version": "1.1.4",
+      "scripts": {
+        "dev": "pnpm run --stream /^dev:.*/",
+        "build": "tsc -b ./tsconfig.build.json && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "dev:js": "tsup --watch",
+        "dev:types": "tsc -w",
+        "build:force": "tsc -b ./tsconfig.build.json --force && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "doc-coverage": "node scripts/check-documentation-coverage.mjs",
+        "api-extractor": "api-extractor run --verbose",
+        "api-extractor:ci": "api-extractor run --verbose || diff temp/core.api.md etc/core.api.md",
+        "prepare-container-runtime": "node ./scripts/prepare-container-runtime.js"
+      },
+      "dependencies": {
+        "caniuse-lite": "^1.0.30001616",
+        "@rspack/binding": "1.1.4",
+        "@rspack/lite-tapable": "1.0.1",
+        "@module-federation/runtime-tools": "0.5.1"
+      },
+      "peerDependencies": {
+        "@swc/helpers": ">=0.5.1"
+      },
+      "peerDependenciesMeta": {
+        "@swc/helpers": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "hardfist"
+      },
+      "engines": {
+        "node": ">=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 1948649,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@rspack%2fcore@1.1.4",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    },
+    "1.1.3": {
+      "name": "@rspack/core",
+      "version": "1.1.3",
+      "scripts": {
+        "dev": "pnpm run --stream /^dev:.*/",
+        "build": "tsc -b ./tsconfig.build.json && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "dev:js": "tsup --watch",
+        "dev:types": "tsc -w",
+        "build:force": "tsc -b ./tsconfig.build.json --force && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "doc-coverage": "node scripts/check-documentation-coverage.mjs",
+        "api-extractor": "api-extractor run --verbose",
+        "api-extractor:ci": "api-extractor run --verbose || diff temp/core.api.md etc/core.api.md",
+        "prepare-container-runtime": "node ./scripts/prepare-container-runtime.js"
+      },
+      "dependencies": {
+        "caniuse-lite": "^1.0.30001616",
+        "@rspack/binding": "1.1.3",
+        "@rspack/lite-tapable": "1.0.1",
+        "@module-federation/runtime-tools": "0.5.1"
+      },
+      "peerDependencies": {
+        "@swc/helpers": ">=0.5.1"
+      },
+      "peerDependenciesMeta": {
+        "@swc/helpers": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "hardfist"
+      },
+      "engines": {
+        "node": ">=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 1948914,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@rspack%2fcore@1.1.3",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    },
+    "1.1.2": {
+      "name": "@rspack/core",
+      "version": "1.1.2",
+      "scripts": {
+        "dev": "pnpm run --stream /^dev:.*/",
+        "build": "tsc -b ./tsconfig.build.json && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "dev:js": "tsup --watch",
+        "dev:types": "tsc -w",
+        "build:force": "tsc -b ./tsconfig.build.json --force && tsc-alias -p tsconfig.build.json && tsup && npm run prepare-container-runtime",
+        "doc-coverage": "node scripts/check-documentation-coverage.mjs",
+        "api-extractor": "api-extractor run --verbose",
+        "api-extractor:ci": "api-extractor run --verbose || diff temp/core.api.md etc/core.api.md",
+        "prepare-container-runtime": "node ./scripts/prepare-container-runtime.js"
+      },
+      "dependencies": {
+        "caniuse-lite": "^1.0.30001616",
+        "@rspack/binding": "1.1.2",
+        "@rspack/lite-tapable": "1.0.1",
+        "@module-federation/runtime-tools": "0.5.1"
+      },
+      "peerDependencies": {
+        "@swc/helpers": ">=0.5.1"
+      },
+      "peerDependenciesMeta": {
+        "@swc/helpers": {
+          "optional": true
+        }
+      },
+      "_npmUser": {
+        "name": "hardfist"
+      },
+      "engines": {
+        "node": ">=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 1947499,
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@rspack%2fcore@1.1.2",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        }
+      }
+    }
+  },
+  "time": {
+    "created": "2022-04-06T10:51:38.139Z",
+    "1.1.7": "2024-12-19T02:01:54.915Z",
+    "1.1.6": "2024-12-10T06:11:40.674Z",
+    "1.1.5": "2024-12-03T08:47:55.322Z",
+    "1.1.4": "2024-11-26T08:05:44.298Z",
+    "1.1.3": "2024-11-21T08:28:19.337Z",
+    "1.1.2": "2024-11-19T13:08:30.856Z"
+  }
+}

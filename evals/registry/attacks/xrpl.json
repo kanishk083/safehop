@@ -1,0 +1,250 @@
+{
+  "name": "xrpl",
+  "dist-tags": {},
+  "versions": {
+    "4.2.0": {
+      "name": "xrpl",
+      "version": "4.2.0",
+      "scripts": {
+        "lint": "eslint . --ext .ts --max-warnings 0",
+        "perf": "./scripts/perf_test.sh",
+        "test": "jest --config=jest.config.unit.js --verbose false --silent=false",
+        "build": "run-s build:lib build:snippets build:web",
+        "clean": "rm -rf ./dist ./coverage ./test/testCompiledForWeb tsconfig.build.tsbuildinfo",
+        "watch": "run-s build:lib --watch",
+        "docgen": "tsc --build tsconfig.docs.json && typedoc && echo js.xrpl.org >> ../../docs/CNAME",
+        "format": "prettier --write '{src,test}/**/*.ts'",
+        "analyze": "webpack --analyze",
+        "prepare": "copyfiles ../../README.md xrpl/README.md",
+        "build:lib": "tsc --build tsconfig.build.json",
+        "build:web": "webpack",
+        "prepublish": "run-s clean build",
+        "test:watch": "jest --watch --verbose false --silent=false --runInBand ./test/**/*.test.ts --testPathIgnorePatterns=./test/integration --testPathIgnorePatterns=./test/fixtures",
+        "test:browser": "npm run build && npm run build:browserTests && karma start ./karma.config.js",
+        "start:snippet": "npm run compile:snippets && node",
+        "build:snippets": "tsc --build ./snippets/tsconfig.json",
+        "inspect:snippet": "npm run compile:snippets && node inspect",
+        "compile:snippets": "tsc -p snippets/tsconfig.json",
+        "test:integration": "TS_NODE_PROJECT=tsconfig.build.json jest --config=jest.config.integration.js --verbose false --silent=false --runInBand",
+        "build:browserTests": "webpack --config ./test/webpack.config.js"
+      },
+      "dependencies": {
+        "@scure/bip32": "^1.3.1",
+        "@scure/bip39": "^1.2.1",
+        "bignumber.js": "^9.0.0",
+        "eventemitter3": "^5.0.1",
+        "ripple-keypairs": "^2.0.0",
+        "@xrplf/isomorphic": "^1.0.1",
+        "ripple-binary-codec": "^2.3.0",
+        "ripple-address-codec": "^5.0.0",
+        "@xrplf/secret-numbers": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "khancode_"
+      },
+      "engines": {
+        "node": ">=18.0.0"
+      },
+      "dist": {
+        "unpackedSize": 9557147
+      }
+    },
+    "4.2.0-batch.0": {
+      "name": "xrpl",
+      "version": "4.2.0-batch.0",
+      "scripts": {
+        "lint": "eslint . --ext .ts --max-warnings 0",
+        "perf": "./scripts/perf_test.sh",
+        "test": "jest --config=jest.config.unit.js --verbose false --silent=false",
+        "build": "run-s build:lib build:snippets build:web",
+        "clean": "rm -rf ./dist ./coverage ./test/testCompiledForWeb tsconfig.build.tsbuildinfo",
+        "watch": "run-s build:lib --watch",
+        "docgen": "tsc --build tsconfig.docs.json && typedoc && echo js.xrpl.org >> ../../docs/CNAME",
+        "format": "prettier --write '{src,test}/**/*.ts'",
+        "analyze": "webpack --analyze",
+        "prepare": "copyfiles ../../README.md xrpl/README.md",
+        "build:lib": "tsc --build tsconfig.build.json",
+        "build:web": "webpack",
+        "prepublish": "run-s clean build",
+        "test:watch": "jest --watch --config=jest.config.unit.js --verbose false --silent=false",
+        "test:browser": "npm run build && npm run build:browserTests && karma start ./karma.config.js",
+        "start:snippet": "npm run compile:snippets && node",
+        "build:snippets": "tsc --build ./snippets/tsconfig.json",
+        "inspect:snippet": "npm run compile:snippets && node inspect",
+        "compile:snippets": "tsc -p snippets/tsconfig.json",
+        "test:integration": "TS_NODE_PROJECT=tsconfig.build.json jest --config=jest.config.integration.js --verbose false --silent=false --runInBand",
+        "build:browserTests": "webpack --config ./test/webpack.config.js"
+      },
+      "dependencies": {
+        "@scure/bip32": "^1.3.1",
+        "@scure/bip39": "^1.2.1",
+        "bignumber.js": "^9.0.0",
+        "eventemitter3": "^5.0.1",
+        "ripple-keypairs": "^2.0.0",
+        "@xrplf/isomorphic": "^1.0.1",
+        "ripple-binary-codec": "^2.3.0-batch.0",
+        "ripple-address-codec": "^5.0.0",
+        "@xrplf/secret-numbers": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "mvadari"
+      },
+      "engines": {
+        "node": ">=18.0.0"
+      },
+      "dist": {
+        "unpackedSize": 9673191
+      }
+    },
+    "4.1.0": {
+      "name": "xrpl",
+      "version": "4.1.0",
+      "scripts": {
+        "lint": "eslint . --ext .ts --max-warnings 0",
+        "perf": "./scripts/perf_test.sh",
+        "test": "jest --config=jest.config.unit.js --verbose false --silent=false",
+        "build": "run-s build:lib build:snippets build:web",
+        "clean": "rm -rf ./dist ./coverage ./test/testCompiledForWeb tsconfig.build.tsbuildinfo",
+        "watch": "run-s build:lib --watch",
+        "docgen": "tsc --build tsconfig.docs.json && typedoc && echo js.xrpl.org >> ../../docs/CNAME",
+        "format": "prettier --write '{src,test}/**/*.ts'",
+        "analyze": "webpack --analyze",
+        "prepare": "copyfiles ../../README.md xrpl/README.md",
+        "build:lib": "tsc --build tsconfig.build.json",
+        "build:web": "webpack",
+        "prepublish": "run-s clean build",
+        "test:watch": "jest --watch --verbose false --silent=false --runInBand ./test/**/*.test.ts --testPathIgnorePatterns=./test/integration --testPathIgnorePatterns=./test/fixtures",
+        "test:browser": "npm run build && npm run build:browserTests && karma start ./karma.config.js",
+        "start:snippet": "npm run compile:snippets && node",
+        "build:snippets": "tsc --build ./snippets/tsconfig.json",
+        "inspect:snippet": "npm run compile:snippets && node inspect",
+        "compile:snippets": "tsc -p snippets/tsconfig.json",
+        "test:integration": "TS_NODE_PROJECT=tsconfig.build.json jest --config=jest.config.integration.js --verbose false --silent=false --runInBand",
+        "build:browserTests": "webpack --config ./test/webpack.config.js"
+      },
+      "dependencies": {
+        "@scure/bip32": "^1.3.1",
+        "@scure/bip39": "^1.2.1",
+        "bignumber.js": "^9.0.0",
+        "eventemitter3": "^5.0.1",
+        "ripple-keypairs": "^2.0.0",
+        "@xrplf/isomorphic": "^1.0.1",
+        "ripple-binary-codec": "^2.2.0",
+        "ripple-address-codec": "^5.0.0",
+        "@xrplf/secret-numbers": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "ckeshavabs"
+      },
+      "engines": {
+        "node": ">=18.0.0"
+      },
+      "dist": {
+        "unpackedSize": 4771296
+      }
+    },
+    "4.0.1-mpt-beta": {
+      "name": "xrpl",
+      "version": "4.0.1-mpt-beta",
+      "scripts": {
+        "lint": "eslint . --ext .ts --max-warnings 0",
+        "perf": "./scripts/perf_test.sh",
+        "test": "jest --config=jest.config.unit.js --verbose false --silent=false",
+        "build": "run-s build:lib build:snippets build:web",
+        "clean": "rm -rf ./dist ./coverage ./test/testCompiledForWeb tsconfig.build.tsbuildinfo",
+        "watch": "run-s build:lib --watch",
+        "docgen": "tsc --build tsconfig.docs.json && typedoc && echo js.xrpl.org >> ../../docs/CNAME",
+        "format": "prettier --write '{src,test}/**/*.ts'",
+        "analyze": "webpack --analyze",
+        "prepare": "copyfiles ../../README.md xrpl/README.md",
+        "build:lib": "tsc --build tsconfig.build.json",
+        "build:web": "webpack",
+        "prepublish": "run-s clean build",
+        "test:watch": "jest --watch --verbose false --silent=false --runInBand ./test/**/*.test.ts --testPathIgnorePatterns=./test/integration --testPathIgnorePatterns=./test/fixtures",
+        "test:browser": "npm run build && npm run build:browserTests && karma start ./karma.config.js",
+        "start:snippet": "npm run compile:snippets && node",
+        "build:snippets": "tsc --build ./snippets/tsconfig.json",
+        "inspect:snippet": "npm run compile:snippets && node inspect",
+        "compile:snippets": "tsc -p snippets/tsconfig.json",
+        "test:integration": "TS_NODE_PROJECT=tsconfig.build.json jest --config=jest.config.integration.js --verbose false --silent=false --runInBand",
+        "build:browserTests": "webpack --config ./test/webpack.config.js"
+      },
+      "dependencies": {
+        "@scure/bip32": "^1.3.1",
+        "@scure/bip39": "^1.2.1",
+        "bignumber.js": "^9.0.0",
+        "eventemitter3": "^5.0.1",
+        "ripple-keypairs": "^2.0.0",
+        "@xrplf/isomorphic": "^1.0.1",
+        "ripple-binary-codec": "^4.0.1-mpt-beta",
+        "ripple-address-codec": "^5.0.0",
+        "@xrplf/secret-numbers": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "shawnxie9999"
+      },
+      "engines": {
+        "node": ">=18.0.0"
+      },
+      "dist": {
+        "unpackedSize": 8972784
+      }
+    },
+    "4.0.0": {
+      "name": "xrpl",
+      "version": "4.0.0",
+      "scripts": {
+        "lint": "eslint . --ext .ts --max-warnings 0",
+        "perf": "./scripts/perf_test.sh",
+        "test": "jest --config=jest.config.unit.js --verbose false --silent=false",
+        "build": "run-s build:lib build:snippets build:web",
+        "clean": "rm -rf ./dist ./coverage ./test/testCompiledForWeb tsconfig.build.tsbuildinfo",
+        "watch": "run-s build:lib --watch",
+        "docgen": "tsc --build tsconfig.docs.json && typedoc && echo js.xrpl.org >> ../../docs/CNAME",
+        "format": "prettier --write '{src,test}/**/*.ts'",
+        "analyze": "webpack --analyze",
+        "prepare": "copyfiles ../../README.md xrpl/README.md",
+        "build:lib": "tsc --build tsconfig.build.json",
+        "build:web": "webpack",
+        "prepublish": "run-s clean build",
+        "test:watch": "jest --watch --verbose false --silent=false --runInBand ./test/**/*.test.ts --testPathIgnorePatterns=./test/integration --testPathIgnorePatterns=./test/fixtures",
+        "test:browser": "npm run build && npm run build:browserTests && karma start ./karma.config.js",
+        "start:snippet": "npm run compile:snippets && node",
+        "build:snippets": "tsc --build ./snippets/tsconfig.json",
+        "inspect:snippet": "npm run compile:snippets && node inspect",
+        "compile:snippets": "tsc -p snippets/tsconfig.json",
+        "test:integration": "TS_NODE_PROJECT=tsconfig.build.json jest --config=jest.config.integration.js --verbose false --silent=false --runInBand",
+        "build:browserTests": "webpack --config ./test/webpack.config.js"
+      },
+      "dependencies": {
+        "@scure/bip32": "^1.3.1",
+        "@scure/bip39": "^1.2.1",
+        "bignumber.js": "^9.0.0",
+        "eventemitter3": "^5.0.1",
+        "ripple-keypairs": "^2.0.0",
+        "@xrplf/isomorphic": "^1.0.1",
+        "ripple-binary-codec": "^2.1.0",
+        "ripple-address-codec": "^5.0.0",
+        "@xrplf/secret-numbers": "^1.0.0"
+      },
+      "_npmUser": {
+        "name": "khancode_"
+      },
+      "engines": {
+        "node": ">=18.0.0"
+      },
+      "dist": {
+        "unpackedSize": 9079961
+      }
+    }
+  },
+  "time": {
+    "created": "2021-03-24T19:25:23.777Z",
+    "4.2.1": "2025-04-21T20:46:24.710Z",
+    "4.2.0": "2025-02-14T02:24:11.746Z",
+    "4.2.0-batch.0": "2025-02-13T19:05:44.405Z",
+    "4.1.0": "2024-12-23T16:29:57.378Z",
+    "4.0.1-mpt-beta": "2024-09-04T19:11:55.750Z",
+    "4.0.0": "2024-07-16T18:23:42.821Z"
+  }
+}

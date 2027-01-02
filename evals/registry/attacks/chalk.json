@@ -1,0 +1,100 @@
+{
+  "name": "chalk",
+  "dist-tags": {},
+  "versions": {
+    "5.6.0": {
+      "name": "chalk",
+      "version": "5.6.0",
+      "scripts": {
+        "test": "xo && c8 ava && tsd",
+        "bench": "matcha benchmark.js"
+      },
+      "_npmUser": {
+        "name": "sindresorhus"
+      },
+      "engines": {
+        "node": "^12.17.0 || ^14.13 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 44342
+      }
+    },
+    "5.5.0": {
+      "name": "chalk",
+      "version": "5.5.0",
+      "scripts": {
+        "test": "xo && c8 ava && tsd",
+        "bench": "matcha benchmark.js"
+      },
+      "_npmUser": {
+        "name": "sindresorhus"
+      },
+      "engines": {
+        "node": "^12.17.0 || ^14.13 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 44295
+      }
+    },
+    "5.4.1": {
+      "name": "chalk",
+      "version": "5.4.1",
+      "scripts": {
+        "test": "xo && c8 ava && tsd",
+        "bench": "matcha benchmark.js"
+      },
+      "_npmUser": {
+        "name": "sindresorhus"
+      },
+      "engines": {
+        "node": "^12.17.0 || ^14.13 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 44242
+      }
+    },
+    "5.4.0": {
+      "name": "chalk",
+      "version": "5.4.0",
+      "scripts": {
+        "test": "xo && c8 ava && tsd",
+        "bench": "matcha benchmark.js"
+      },
+      "_npmUser": {
+        "name": "sindresorhus"
+      },
+      "engines": {
+        "node": "^12.17.0 || ^14.13 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 44129
+      }
+    },
+    "5.3.0": {
+      "name": "chalk",
+      "version": "5.3.0",
+      "scripts": {
+        "test": "xo && c8 ava && tsd",
+        "bench": "matcha benchmark.js"
+      },
+      "_npmUser": {
+        "name": "sindresorhus"
+      },
+      "engines": {
+        "node": "^12.17.0 || ^14.13 || >=16.0.0"
+      },
+      "dist": {
+        "unpackedSize": 43736
+      }
+    }
+  },
+  "time": {
+    "created": "2013-08-03T00:21:56.318Z",
+    "5.6.1": "2025-09-08T13:13:05.239Z",
+    "5.6.0": "2025-08-17T07:27:47.572Z",
+    "5.5.0": "2025-08-03T23:22:09.818Z",
+    "5.4.1": "2024-12-21T17:04:53.006Z",
+    "5.4.0": "2024-12-18T18:00:41.792Z",
+    "5.3.0": "2023-06-29T10:58:11.887Z"
+  }
+}

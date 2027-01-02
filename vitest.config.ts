@@ -1,6 +1,6 @@
 import { configDefaults, defineConfig } from "vitest/config";
 
-const HEAVY = ["test/reach-usage.test.ts"];
+const HEAVY = ["test/reach-usage.test.ts", "test/eval.test.ts"];
 
 export default defineConfig({
   test: {

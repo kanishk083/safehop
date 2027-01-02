@@ -1,0 +1,88 @@
+{
+  "name": "rand-user-agent",
+  "dist-tags": {},
+  "versions": {
+    "1.0.109": {
+      "name": "rand-user-agent",
+      "version": "1.0.109",
+      "scripts": {
+        "test": ""
+      },
+      "_npmUser": {
+        "name": "webscrapingapi"
+      },
+      "deprecated": "Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.",
+      "dist": {
+        "unpackedSize": 452437
+      }
+    },
+    "1.0.108": {
+      "name": "rand-user-agent",
+      "version": "1.0.108",
+      "scripts": {
+        "test": ""
+      },
+      "_npmUser": {
+        "name": "webscrapingapi"
+      },
+      "deprecated": "Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.",
+      "dist": {
+        "unpackedSize": 483879
+      }
+    },
+    "1.0.107": {
+      "name": "rand-user-agent",
+      "version": "1.0.107",
+      "scripts": {
+        "test": ""
+      },
+      "_npmUser": {
+        "name": "webscrapingapi"
+      },
+      "deprecated": "Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.",
+      "dist": {
+        "unpackedSize": 498659
+      }
+    },
+    "1.0.106": {
+      "name": "rand-user-agent",
+      "version": "1.0.106",
+      "scripts": {
+        "test": ""
+      },
+      "dependencies": {
+        "mysql2": "^3.1.2"
+      },
+      "_npmUser": {
+        "name": "webscrapingapi"
+      },
+      "deprecated": "Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.",
+      "dist": {
+        "unpackedSize": 500669
+      }
+    },
+    "1.0.105": {
+      "name": "rand-user-agent",
+      "version": "1.0.105",
+      "scripts": {
+        "test": ""
+      },
+      "_npmUser": {
+        "name": "webscrapingapi"
+      },
+      "deprecated": "Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.",
+      "dist": {
+        "unpackedSize": 496983
+      }
+    }
+  },
+  "time": {
+    "created": "2021-06-30T09:47:18.542Z",
+    "1.0.110": "2025-05-05T15:54:36.269Z",
+    "1.0.109": "2023-02-26T01:07:30.237Z",
+    "1.0.108": "2023-02-19T01:03:10.459Z",
+    "1.0.107": "2023-02-15T06:33:47.437Z",
+    "1.0.106": "2023-02-14T06:39:11.228Z",
+    "1.0.105": "2023-02-12T01:04:00.599Z"
+  }
+}

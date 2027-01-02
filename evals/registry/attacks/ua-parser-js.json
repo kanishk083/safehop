@@ -1,0 +1,119 @@
+{
+  "name": "ua-parser-js",
+  "dist-tags": {},
+  "versions": {
+    "0.7.28": {
+      "name": "ua-parser-js",
+      "version": "0.7.28",
+      "scripts": {
+        "test": "jshint src/ua-parser.js && mocha -R nyan test/test.js",
+        "build": "uglifyjs src/ua-parser.js -o dist/ua-parser.min.js --comments && uglifyjs src/ua-parser.js -o dist/ua-parser.pack.js --comments --compress --mangle",
+        "verup": "node ./node_modules/verup",
+        "test-ci": "jshint src/ua-parser.js && mocha -R spec test/test.js",
+        "version": "node ./node_modules/verup 0"
+      },
+      "_npmUser": {
+        "name": "faisalman"
+      },
+      "deprecated": "You are using an outdated version of ua-parser-js. Please update to ua-parser-js v0.7.33 / v1.0.33 / v2.0.0 (or later) to avoid ReDoS vulnerability [CVE-2022-25927](https://github.com/advisories/GHSA-fhg7-m89q-25r3)",
+      "engines": {
+        "node": "*"
+      },
+      "dist": {
+        "unpackedSize": 300519
+      }
+    },
+    "0.7.27": {
+      "name": "ua-parser-js",
+      "version": "0.7.27",
+      "scripts": {
+        "test": "jshint src/ua-parser.js && mocha -R nyan test/test.js",
+        "build": "uglifyjs src/ua-parser.js -o dist/ua-parser.min.js --comments && uglifyjs src/ua-parser.js -o dist/ua-parser.pack.js --comments --compress --mangle",
+        "verup": "node ./node_modules/verup",
+        "test-ci": "jshint src/ua-parser.js && mocha -R spec test/test.js",
+        "version": "node ./node_modules/verup 0"
+      },
+      "_npmUser": {
+        "name": "faisalman"
+      },
+      "deprecated": "You are using an outdated version of ua-parser-js. Please update to ua-parser-js v0.7.33 / v1.0.33 / v2.0.0 (or later) to avoid ReDoS vulnerability [CVE-2022-25927](https://github.com/advisories/GHSA-fhg7-m89q-25r3)",
+      "engines": {
+        "node": "*"
+      },
+      "dist": {
+        "unpackedSize": 294854
+      }
+    },
+    "0.7.26": {
+      "name": "ua-parser-js",
+      "version": "0.7.26",
+      "scripts": {
+        "test": "jshint src/ua-parser.js && mocha -R nyan test/test.js",
+        "build": "uglifyjs src/ua-parser.js -o dist/ua-parser.min.js --comments && uglifyjs src/ua-parser.js -o dist/ua-parser.pack.js --comments --compress --mangle",
+        "verup": "node ./node_modules/verup",
+        "test-ci": "jshint src/ua-parser.js && mocha -R spec test/test.js",
+        "version": "node ./node_modules/verup 0"
+      },
+      "_npmUser": {
+        "name": "faisalman"
+      },
+      "deprecated": "You are using an outdated version of ua-parser-js. Please update to ua-parser-js v0.7.33 / v1.0.33 / v2.0.0 (or later) to avoid ReDoS vulnerability [CVE-2022-25927](https://github.com/advisories/GHSA-fhg7-m89q-25r3)",
+      "engines": {
+        "node": "*"
+      },
+      "dist": {
+        "unpackedSize": 289129
+      }
+    },
+    "0.7.25": {
+      "name": "ua-parser-js",
+      "version": "0.7.25",
+      "scripts": {
+        "test": "jshint src/ua-parser.js && mocha -R nyan test/test.js",
+        "build": "uglifyjs src/ua-parser.js -o dist/ua-parser.min.js --comments && uglifyjs src/ua-parser.js -o dist/ua-parser.pack.js --comments --compress --mangle",
+        "verup": "node ./node_modules/verup",
+        "test-ci": "jshint src/ua-parser.js && mocha -R spec test/test.js",
+        "version": "node ./node_modules/verup 0"
+      },
+      "_npmUser": {
+        "name": "faisalman"
+      },
+      "deprecated": "You are using an outdated version of ua-parser-js. Please update to ua-parser-js v0.7.33 / v1.0.33 / v2.0.0 (or later) to avoid ReDoS vulnerability [CVE-2022-25927](https://github.com/advisories/GHSA-fhg7-m89q-25r3)",
+      "engines": {
+        "node": "*"
+      },
+      "dist": {
+        "unpackedSize": 245552
+      }
+    },
+    "0.7.24": {
+      "name": "ua-parser-js",
+      "version": "0.7.24",
+      "scripts": {
+        "test": "jshint src/ua-parser.js && mocha -R nyan test/test.js",
+        "build": "uglifyjs src/ua-parser.js -o dist/ua-parser.min.js --comments '/UAParser\\.js/' && uglifyjs src/ua-parser.js -o dist/ua-parser.pack.js --comments '/UAParser\\.js/' --compress --mangle",
+        "verup": "node ./node_modules/verup",
+        "version": "node ./node_modules/verup 0"
+      },
+      "_npmUser": {
+        "name": "faisalman"
+      },
+      "deprecated": "You are using an outdated version of ua-parser-js. Please update to ua-parser-js v0.7.33 / v1.0.33 / v2.0.0 (or later) to avoid ReDoS vulnerability [CVE-2022-25927](https://github.com/advisories/GHSA-fhg7-m89q-25r3)",
+      "engines": {
+        "node": "*"
+      },
+      "dist": {
+        "unpackedSize": 230712
+      }
+    }
+  },
+  "time": {
+    "created": "2012-07-28T20:54:42.902Z",
+    "0.7.29": "2021-10-22T12:15:21.378Z",
+    "0.7.28": "2021-04-10T14:42:47.159Z",
+    "0.7.27": "2021-04-02T11:28:17.797Z",
+    "0.7.26": "2021-03-27T14:35:49.434Z",
+    "0.7.25": "2021-03-24T09:02:44.830Z",
+    "0.7.24": "2021-02-12T03:02:48.105Z"
+  }
+}

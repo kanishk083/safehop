@@ -1,0 +1,140 @@
+{
+  "name": "@ctrl/tinycolor",
+  "dist-tags": {},
+  "versions": {
+    "4.1.0": {
+      "name": "@ctrl/tinycolor",
+      "version": "4.1.0",
+      "scripts": {
+        "lint": "eslint --ext .js,.ts, .",
+        "test": "vitest run",
+        "build": "del-cli dist && tsc -p tsconfig.build.json && tsc -p tsconfig.module.json && ts-node build",
+        "prepare": "npm run build",
+        "test:ci": "vitest run --coverage --reporter=default --reporter=junit --outputFile=./junit.xml",
+        "lint:fix": "eslint --fix --ext .js,.ts, .",
+        "demo:build": "npm run build --workspace=demo",
+        "demo:watch": "npm run dev --workspace=demo",
+        "docs:build": "typedoc --out demo/dist/docs --hideGenerator --tsconfig tsconfig.build.json src/public_api.ts",
+        "test:watch": "vitest"
+      },
+      "_npmUser": {
+        "name": "scttcper"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 244065
+      }
+    },
+    "4.0.4": {
+      "name": "@ctrl/tinycolor",
+      "version": "4.0.4",
+      "scripts": {
+        "lint": "eslint --ext .js,.ts, .",
+        "test": "vitest run",
+        "build": "del-cli dist && tsc -p tsconfig.build.json && tsc -p tsconfig.module.json && ts-node build",
+        "prepare": "npm run build",
+        "test:ci": "vitest run --coverage --reporter=default --reporter=junit --outputFile=./junit.xml",
+        "lint:fix": "eslint --fix --ext .js,.ts, .",
+        "demo:build": "npm run build --workspace=demo",
+        "demo:watch": "npm run dev --workspace=demo",
+        "docs:build": "typedoc --out demo/dist/docs --hideGenerator --tsconfig tsconfig.build.json src/public_api.ts",
+        "test:watch": "vitest"
+      },
+      "_npmUser": {
+        "name": "scttcper"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 233765
+      }
+    },
+    "4.0.3": {
+      "name": "@ctrl/tinycolor",
+      "version": "4.0.3",
+      "scripts": {
+        "lint": "eslint --ext .js,.ts, .",
+        "test": "vitest run",
+        "build": "del-cli dist && tsc -p tsconfig.build.json && tsc -p tsconfig.module.json && ts-node build",
+        "prepare": "npm run build",
+        "test:ci": "vitest run --coverage --reporter=default --reporter=junit --outputFile=./junit.xml",
+        "lint:fix": "eslint --fix --ext .js,.ts, .",
+        "demo:build": "npm run build --workspace=demo",
+        "demo:watch": "npm run dev --workspace=demo",
+        "docs:build": "typedoc --out demo/dist/docs --hideGenerator --tsconfig tsconfig.build.json src/public_api.ts",
+        "test:watch": "vitest"
+      },
+      "_npmUser": {
+        "name": "scttcper"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 233529
+      }
+    },
+    "4.0.2": {
+      "name": "@ctrl/tinycolor",
+      "version": "4.0.2",
+      "scripts": {
+        "lint": "eslint --ext .js,.ts, .",
+        "test": "vitest run",
+        "build": "del-cli dist && tsc -p tsconfig.build.json && tsc -p tsconfig.module.json && ts-node build",
+        "prepare": "npm run build",
+        "test:ci": "vitest run --coverage --reporter=default --reporter=junit --outputFile=./junit.xml",
+        "lint:fix": "eslint --fix --ext .js,.ts, .",
+        "demo:build": "npm run build --workspace=demo",
+        "demo:watch": "npm run dev --workspace=demo",
+        "docs:build": "typedoc --out demo/dist/docs --hideGenerator --tsconfig tsconfig.build.json src/public_api.ts",
+        "test:watch": "vitest"
+      },
+      "_npmUser": {
+        "name": "scttcper"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 233059
+      }
+    },
+    "4.0.1": {
+      "name": "@ctrl/tinycolor",
+      "version": "4.0.1",
+      "scripts": {
+        "lint": "eslint --ext .js,.ts, .",
+        "test": "vitest run",
+        "build": "del-cli dist && tsc -p tsconfig.build.json && tsc -p tsconfig.module.json && ts-node build",
+        "prepare": "npm run build",
+        "test:ci": "vitest run --coverage --reporter=default --reporter=junit --outputFile=./junit.xml",
+        "lint:fix": "eslint --fix --ext .js,.ts, .",
+        "demo:build": "npm run build --workspace=demo",
+        "demo:watch": "npm run dev --workspace=demo",
+        "docs:build": "typedoc --out demo/dist/docs --hideGenerator --tsconfig tsconfig.build.json src/public_api.ts",
+        "test:watch": "vitest"
+      },
+      "_npmUser": {
+        "name": "scttcper"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "dist": {
+        "unpackedSize": 232598
+      }
+    }
+  },
+  "time": {
+    "created": "2018-04-30T06:54:02.621Z",
+    "4.1.1": "2025-09-15T19:52:46.624Z",
+    "4.1.0": "2024-04-13T19:04:45.788Z",
+    "4.0.4": "2024-04-08T17:42:24.450Z",
+    "4.0.3": "2024-01-17T18:10:42.168Z",
+    "4.0.2": "2023-08-30T16:12:53.229Z",
+    "4.0.1": "2023-08-24T20:45:59.468Z"
+  }
+}
